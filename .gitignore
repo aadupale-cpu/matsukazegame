@@ -1,0 +1,4 @@
+node_modules
+.DS_Store
+*.local
+# dist/ is kept unignored so you can push the compiled bundle directly to GitHub
