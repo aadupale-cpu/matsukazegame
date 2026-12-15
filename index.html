@@ -4,6 +4,1824 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <title>MATSUKAZE — Kyoto Matcha Tactical Board Game</title>
+<style>
+:root{
+  --washi:#f4efe4;
+  --washi-deep:#e7decb;
+  --ink:#23201b;
+  --ink-soft:#5c5449;
+  --matcha:#2e5a36;
+  --matcha-bright:#4d8a4b;
+  --vermilion:#b94128;
+  --vermilion-bright:#d65c3e;
+  --indigo:#2b4c7e;
+  --indigo-bright:#4773b5;
+  --gold:#b88b32;
+  --border:rgba(35,32,27,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+input,textarea{user-select:text;font-family:inherit}
+html,body{margin:0;padding:0;width:100%;height:100%;min-height:560px;overflow:hidden;background:var(--washi);color:var(--ink);font-family:'Hiragino Mincho ProN','Yu Mincho',Georgia,serif}
+body{
+  display:flex;flex-direction:column;transition:background .5s ease;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.55), transparent 55%),
+    radial-gradient(circle at 85% 85%, rgba(212,199,172,.5), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(35,32,27,.018) 0px, rgba(35,32,27,.018) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(46,90,54,.014) 0px, rgba(46,90,54,.014) 1px, transparent 1px, transparent 6px);
+}
+body.turn-vermilion{background-color:#f5eee3;box-shadow:inset 0 -70px 90px -60px rgba(185,65,40,.22),inset 0 40px 60px -50px rgba(46,90,54,.1)}
+body.turn-matcha{background-color:#eff3ea;box-shadow:inset 0 70px 90px -60px rgba(46,90,54,.24),inset 0 -40px 60px -50px rgba(185,65,40,.1)}
+body.turn-indigo{background-color:#edf1f6;box-shadow:inset 0 70px 90px -60px rgba(43,76,126,.24),inset 0 -40px 60px -50px rgba(185,65,40,.08)}
+.sans{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.disp{font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+header,footer{width:100%;flex-shrink:0;padding:6px 10px;z-index:10}
+.bar-wrap{max-width:1040px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
+.brand{display:flex;flex-direction:column;align-items:flex-start}
+.brand-title{font-size:16px;color:var(--matcha);letter-spacing:.16em;line-height:1.1}
+.brand-sub{font-size:10px;font-weight:600;color:var(--ink-soft);letter-spacing:.05em}
+.actions{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.btn{
+  background:rgba(255,252,245,.88);border:1px solid var(--border);color:var(--ink);
+  border-radius:8px;padding:6px 9px;min-height:34px;font-size:12px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  font-family:system-ui,-apple-system,sans-serif;transition:all .15s;box-shadow:0 1px 2px rgba(35,32,27,.06)
+}
+.btn:hover:not(:disabled){background:#fff;border-color:rgba(35,32,27,.42);transform:translateY(-1px)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn-matcha{background:var(--matcha);color:#f7f4ec;border-color:var(--matcha)}
+.btn-matcha:hover:not(:disabled){background:#24482b}
+.btn-vermilion{background:var(--vermilion);color:#fff9f5;border-color:var(--vermilion)}
+.btn-vermilion:hover:not(:disabled){background:#9b341e}
+.btn-indigo{background:var(--indigo);color:#f4f8ff;border-color:var(--indigo)}
+.btn-indigo:hover:not(:disabled){background:#213b63}
+.btn-outline-m{color:var(--matcha);border-color:rgba(46,90,54,.45)}
+.btn-danger{background:rgba(185,65,40,.12);border-color:rgba(185,65,40,.45);color:var(--vermilion)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot-matcha{background:var(--matcha-bright);box-shadow:0 0 6px rgba(77,138,75,.6)}
+.dot-vermilion{background:var(--vermilion-bright);box-shadow:0 0 6px rgba(214,92,62,.6)}
+.dot-indigo{background:var(--indigo-bright);box-shadow:0 0 6px rgba(71,115,181,.6)}
+.dot-gray{background:#948a7a}
+.deck-row{width:100%;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;order:3}
+@media(min-width:960px){.deck-row{width:auto;order:2}.actions{order:3}}
+.deck-box{
+  display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:12px;
+  background:rgba(255,251,242,.78);border:1px solid rgba(46,90,54,.28);
+  box-shadow:0 2px 8px rgba(35,32,27,.06)
+}
+.deck-box.vermilion{border-color:rgba(185,65,40,.32)}
+.deck-box.indigo{border-color:rgba(43,76,126,.34)}
+.deck-box.eliminated{opacity:.38;filter:grayscale(.8)}
+.deck-meta{display:none;flex-direction:column;gap:3px}
+@media(min-width:740px){.deck-meta{display:flex}}
+.deck-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-family:system-ui,sans-serif}
+.ticks{display:flex;gap:1.5px}
+.tick{width:3.5px;height:10px;border-radius:1px;background:rgba(35,32,27,.12)}
+.tick.on-m{background:var(--matcha-bright)}
+.tick.on-v{background:var(--vermilion-bright)}
+.tick.on-i{background:var(--indigo-bright)}
+.slots{display:flex;align-items:center;gap:2px}
+.hex-slot{
+  position:relative;width:36px;height:40px;display:inline-flex;align-items:center;justify-content:center;
+  background:none;border:none;padding:0;cursor:pointer;transition:transform .15s,filter .15s,opacity .2s;flex-shrink:0
+}
+@media(min-width:440px){.hex-slot{width:42px;height:46px}}
+@media(min-width:768px){.hex-slot{width:46px;height:50px}}
+.hex-slot:hover:not(:disabled){transform:translateY(-2px) scale(1.06)}
+.hex-slot:disabled{opacity:.32;cursor:not-allowed}
+.hex-slot.sel-m{transform:scale(1.1);filter:drop-shadow(0 0 6px rgba(46,90,54,.65))}
+.hex-slot.sel-v{transform:scale(1.1);filter:drop-shadow(0 0 6px rgba(185,65,40,.65))}
+.hex-slot.sel-i{transform:scale(1.1);filter:drop-shadow(0 0 6px rgba(43,76,126,.65))}
+.slot-cnt{position:absolute;bottom:-1px;right:0;padding:0 4px;border-radius:4px;font-size:9px;font-weight:800;line-height:1.3;font-family:system-ui,sans-serif}
+.status-wrap{width:100%;display:flex;justify-content:center;padding:0 8px;pointer-events:none;flex-shrink:0}
+.status-pill{
+  display:inline-flex;align-items:center;gap:7px;padding:4px 13px;border-radius:999px;font-size:11px;font-weight:700;
+  background:rgba(255,252,245,.92);border:1px solid rgba(185,65,40,.4);color:var(--vermilion);
+  font-family:system-ui,sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 2px 8px rgba(35,32,27,.08)
+}
+.status-pill.matcha{border-color:rgba(46,90,54,.45);color:var(--matcha)}
+.status-pill.indigo{border-color:rgba(43,76,126,.45);color:var(--indigo)}
+.status-pill.win{border-color:var(--gold);color:#7c5812;background:#fcf7ea}
+main{position:relative;flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{display:block;touch-action:none}
+.toast{
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:30;padding:6px 14px;border-radius:999px;
+  font-size:12px;font-weight:600;background:#3a1912;border:1px solid var(--vermilion);color:#fdf2ed;
+  font-family:system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .25s;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.toast.show{opacity:1}
+footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.foot-wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
+@media(min-width:640px){.foot-wrap{flex-direction:row}}
+.dock-slot{min-height:42px;display:flex;align-items:center;justify-content:center;width:100%}
+@media(min-width:640px){.dock-slot{width:auto;justify-content:flex-start}}
+.piece-info{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);font-family:system-ui,sans-serif;max-width:100%;overflow:hidden}
+.piece-info strong{color:var(--vermilion);white-space:nowrap}
+.piece-info strong.matcha{color:var(--matcha)}
+.piece-info strong.indigo{color:var(--indigo)}
+.piece-info span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-bar{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:12px;background:rgba(255,252,245,.95);border:1px solid rgba(35,32,27,.28);box-shadow:0 3px 10px rgba(35,32,27,.1);max-width:100%}
+.stage-hint{display:none;font-size:11px;color:var(--ink-soft);font-family:system-ui,sans-serif;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:768px){.stage-hint{display:block}}
+.hidden{display:none!important}
+.badge{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--vermilion);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+/* Chat Drawer */
+.chat-drawer{position:absolute;top:8px;right:8px;bottom:8px;width:295px;max-width:calc(100vw - 16px);z-index:35;display:flex;flex-direction:column;border-radius:16px;background:rgba(250,246,238,.98);border:1px solid rgba(35,32,27,.25);box-shadow:0 16px 40px rgba(35,32,27,.2);overflow:hidden;font-family:system-ui,sans-serif}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--border);background:rgba(231,222,203,.5)}
+.chat-msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:12px}
+.chat-sys{text-align:center;font-size:11px;color:var(--ink-soft);font-style:italic}
+.chat-row{display:flex;flex-direction:column}
+.chat-row.me{align-items:flex-end}
+.chat-row.peer{align-items:flex-start}
+.chat-sender{font-size:10px;color:var(--ink-soft);margin-bottom:2px;padding:0 4px}
+.chat-bubble{padding:6px 10px;border-radius:12px;max-width:86%;word-break:break-word;background:rgba(185,65,40,.12);border:1px solid rgba(185,65,40,.35);color:var(--ink)}
+.chat-row.me .chat-bubble{background:rgba(46,90,54,.14);border-color:rgba(46,90,54,.38);color:var(--ink)}
+.quick-row{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;border-top:1px solid var(--border)}
+.qbtn{padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700;background:var(--washi-deep);color:var(--ink);border:1px solid var(--border);cursor:pointer}
+.qbtn:hover{background:#dfd3bc}
+.chat-form{display:flex;gap:6px;padding:8px;border-top:1px solid var(--border)}
+.inp{flex:1;min-width:0;padding:7px 10px;border-radius:8px;background:#fffdf8;border:1px solid rgba(35,32,27,.25);color:var(--ink);font-size:12px;outline:none}
+.inp:focus{border-color:var(--matcha)}
+/* Modals */
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(28,24,19,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{width:100%;max-width:450px;max-height:88vh;display:flex;flex-direction:column;border-radius:16px;background:var(--washi);border:1px solid rgba(35,32,27,.28);box-shadow:0 24px 60px rgba(20,16,12,.32);overflow:hidden;font-family:system-ui,sans-serif}
+.modal-lg{max-width:560px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:rgba(231,222,203,.55)}
+.modal-body{padding:16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--ink);line-height:1.55}
+.card{padding:12px;border-radius:12px;background:rgba(255,252,245,.8);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.card-m{border-color:rgba(46,90,54,.38)}
+.card-v{border-color:rgba(185,65,40,.38)}
+.label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.opt{padding:9px;border-radius:10px;border:1px solid var(--border);background:rgba(255,252,245,.7);color:var(--ink-soft);font-size:12px;font-weight:700;cursor:pointer}
+.opt.act-m{background:rgba(46,90,54,.15);border-color:var(--matcha);color:var(--matcha)}
+.opt.act-v{background:rgba(185,65,40,.15);border-color:var(--vermilion);color:var(--vermilion)}
+.opt.act-i{background:rgba(43,76,126,.15);border-color:var(--indigo);color:var(--indigo)}
+.code-box{text-align:center;padding:10px;border-radius:10px;background:#fffdf7;border:1px solid rgba(46,90,54,.4)}
+.code-val{font-size:24px;font-weight:800;letter-spacing:.22em;color:var(--matcha);margin-top:2px}
+.tabs{display:flex;gap:6px}
+.tab{padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;text-transform:uppercase;background:none;border:1px solid transparent;color:var(--ink-soft);cursor:pointer}
+.tab.active{background:rgba(46,90,54,.15);border-color:rgba(46,90,54,.4);color:var(--matcha)}
+.tab.active-v{background:rgba(185,65,40,.15);border-color:rgba(185,65,40,.4);color:var(--vermilion)}
+/* Guided Tutorial Banner */
+.tut-card{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:32;width:min(440px,calc(100vw - 16px));padding:11px 14px;border-radius:14px;background:rgba(252,248,239,.96);border:1.5px solid rgba(184,139,50,.65);box-shadow:0 12px 30px rgba(35,32,27,.18);font-family:system-ui,sans-serif;display:flex;flex-direction:column;gap:7px}
+.tut-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tut-step{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--matcha)}
+.tut-title{font-size:14px;font-weight:800;color:var(--ink)}
+.tut-body{font-size:12px;color:var(--ink-soft);line-height:1.45}
+.tut-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+</style>
 </head>
-<body><h1>MATSUKAZE</h1></body>
+<body class="turn-vermilion">
+
+<header>
+  <div class="bar-wrap">
+    <div class="brand">
+      <span class="disp brand-title">MATSUKAZE</span>
+      <span id="modeBadge" class="sans brand-sub">Classic · vs AI · Tactician</span>
+    </div>
+
+    <div class="actions">
+      <button id="btnOnline" class="btn btn-outline-m" title="Online Matchmaking &amp; Room Codes">
+        <span id="onlineDot" class="dot dot-gray"></span><span>Online</span>
+      </button>
+      <button id="btnChat" class="btn" style="position:relative" title="Tea-House Chat">
+        <span>Chat</span>
+        <span id="chatUnread" class="badge hidden">0</span>
+      </button>
+      <button id="btnUndo" class="btn" title="Undo">↺</button>
+      <button id="btnSound" class="btn" title="Sound">🔊</button>
+      <button id="btnRules" class="btn">Rules</button>
+      <button id="btnMenu" class="btn btn-matcha">Menu</button>
+    </div>
+
+    <div class="deck-row">
+      <div id="matchaDeckBox" class="deck-box">
+        <div class="deck-meta" style="align-items:flex-end">
+          <span id="matchaLabel" class="deck-name" style="color:var(--matcha)">Matcha (AI)</span>
+          <div id="matchaTicks" class="ticks"></div>
+        </div>
+        <div id="matchaSlots" class="slots"></div>
+      </div>
+
+      <!-- 3rd Player (Indigo) Deck — Shown only in 3-Player Advanced Star Mode -->
+      <div id="indigoDeckBox" class="deck-box indigo hidden">
+        <div class="deck-meta" style="align-items:flex-end">
+          <span id="indigoLabel" class="deck-name" style="color:var(--indigo)">Indigo (AI)</span>
+          <div id="indigoTicks" class="ticks"></div>
+        </div>
+        <div id="indigoSlots" class="slots"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="status-wrap">
+  <div id="statusPill" class="status-pill">
+    <span id="statusDot" class="dot dot-vermilion"></span>
+    <span id="statusText">Vermilion Setup · Place Striker 1/3 around Pavilion</span>
+  </div>
+</div>
+
+<main id="canvasContainer">
+  <canvas id="gameCanvas"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <!-- GUIDED TUTORIAL OVERLAY CARD -->
+  <div id="tutBanner" class="tut-card hidden">
+    <div class="tut-top">
+      <span id="tutStepBadge" class="tut-step">Tutorial · Step 1 / 6</span>
+      <button id="btnTutSkipTop" class="btn" style="padding:3px 9px;min-height:26px;font-size:11px">Skip Tutorial</button>
+    </div>
+    <div id="tutTitle" class="tut-title">Welcome to Matsukaze</div>
+    <div id="tutBody" class="tut-body">Point a Bamboo Striker or Three-Fold Fan at an opposing Tea Pavilion to win.</div>
+    <div class="tut-foot">
+      <button id="btnTutPrev" class="btn" style="padding:4px 10px;min-height:30px;font-size:11px">Back</button>
+      <button id="btnTutNext" class="btn btn-matcha" style="padding:4px 14px;min-height:30px;font-size:11px">Next →</button>
+    </div>
+  </div>
+
+  <!-- CHAT DRAWER -->
+  <aside id="chatDrawer" class="chat-drawer hidden">
+    <div class="chat-head">
+      <div style="display:flex;align-items:center;gap:7px">
+        <span id="chatStatusDot" class="dot dot-gray"></span>
+        <span class="disp" style="font-size:12px;color:var(--matcha)">CHASHITSU CHAT</span>
+      </div>
+      <button id="btnCloseChat" class="btn" style="padding:3px 8px;min-height:26px">✕</button>
+    </div>
+    <div id="chatMessages" class="chat-msgs"></div>
+    <div class="quick-row">
+      <button class="qbtn" data-msg="Good game!">Good game!</button>
+      <button class="qbtn" data-msg="Well played!">Well played!</button>
+      <button class="qbtn" data-msg="Tea break?">Tea break?</button>
+      <button class="qbtn" data-msg="Rematch?">Rematch?</button>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" class="inp" type="text" maxlength="160" placeholder="Write a note..."/>
+      <button type="submit" class="btn btn-matcha" style="padding:6px 12px">Send</button>
+    </form>
+  </aside>
+</main>
+
+<footer>
+  <div class="foot-wrap">
+    <div class="dock-slot">
+      <div id="pieceInfoBar" class="piece-info">
+        <strong id="pieceInfoName">Bamboo Striker</strong>
+        <span>·</span>
+        <span id="pieceInfoDesc">Strikes 1 adjacent node in front.</span>
+      </div>
+      <div id="stageBar" class="stage-bar hidden">
+        <button id="btnRotCCW" class="btn" title="Rotate CCW (Q)">↺</button>
+        <button id="btnRotCW" class="btn" title="Rotate CW (E)">↻</button>
+        <span id="stageHint" class="stage-hint">Tap node or Q/E to rotate</span>
+        <button id="btnConfirm" class="btn btn-vermilion">Place</button>
+        <button id="btnCancelStage" class="btn" title="Cancel">✕</button>
+      </div>
+    </div>
+
+    <div id="vermilionDeckBox" class="deck-box vermilion">
+      <div id="vermilionSlots" class="slots"></div>
+      <div class="deck-meta">
+        <span id="vermilionLabel" class="deck-name" style="color:var(--vermilion)">Vermilion (You)</span>
+        <div id="vermilionTicks" class="ticks"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ONLINE LOBBY MODAL -->
+<div id="onlineModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="disp" style="font-size:15px;color:var(--matcha)">ONLINE TEA-HOUSE</div>
+        <div style="font-size:11px;color:var(--ink-soft)">2P Room Codes · Random Queue · Live Chat</div>
+      </div>
+      <button id="btnCloseOnline" class="btn" style="padding:4px 9px;min-height:28px">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="label" style="margin-bottom:4px">Your Name</div>
+        <input id="playerNameInput" class="inp" style="width:100%" type="text" maxlength="18" value="Guest"/>
+      </div>
+      <div class="card card-m">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="label" style="color:var(--matcha)">Random Matchmaking</span>
+          <span style="font-size:10px;color:var(--ink-soft)">Public Site Queue</span>
+        </div>
+        <button id="btnQuickMatch" class="btn btn-matcha" style="width:100%">Find Random Opponent</button>
+      </div>
+      <div class="card card-v">
+        <span class="label" style="color:var(--vermilion)">Private Room Code</span>
+        <div style="display:flex;gap:6px">
+          <button id="btnCreateRoom" class="btn btn-outline-m" style="flex:1">Create Room</button>
+          <button id="btnCopyCode" class="btn hidden">Copy Code</button>
+        </div>
+        <div id="roomCodeDisplay" class="code-box hidden">
+          <div style="font-size:10px;color:var(--ink-soft);text-transform:uppercase">Share code with friend</div>
+          <div id="roomCodeValue" class="code-val">------</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <input id="joinCodeInput" class="inp" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700" type="text" maxlength="6" placeholder="6-CHAR CODE"/>
+          <button id="btnJoinRoom" class="btn btn-vermilion">Join</button>
+        </div>
+      </div>
+      <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between">
+        <span id="netStatusText" style="font-size:12px">Offline — solo or local play active.</span>
+        <button id="btnLeaveOnline" class="btn btn-danger hidden" style="padding:4px 10px;min-height:28px">Leave</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MENU MODAL -->
+<div id="menuModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="disp" style="font-size:16px;color:var(--matcha)">MATSUKAZE</div>
+        <div style="font-size:11px;color:var(--ink-soft)">Classic 29-Node &amp; Advanced 6-Pointed Star</div>
+      </div>
+      <button id="btnCloseMenu" class="btn" style="padding:4px 9px;min-height:28px">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="label" style="margin-bottom:6px">Board Mode</div>
+        <div class="grid2">
+          <button id="optBoardClassic" class="opt act-m">Classic (29-Node)</button>
+          <button id="optBoardStar" class="opt">Advanced Star (37-Node)</button>
+        </div>
+      </div>
+
+      <div id="playerCountSection" class="hidden">
+        <div class="label" style="margin-bottom:6px">Players (Advanced Star)</div>
+        <div class="grid2">
+          <button id="optCount2P" class="opt act-v">2 Players (3 Tips Each)</button>
+          <button id="optCount3P" class="opt">3 Players (2 Tips Each)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="label" style="margin-bottom:6px">Control Mode</div>
+        <div class="grid2">
+          <button id="optModeAI" class="opt act-m">vs AI</button>
+          <button id="optModePVP" class="opt">Pass &amp; Play (All Human)</button>
+        </div>
+      </div>
+
+      <div id="aiDiffSection">
+        <div class="label" style="margin-bottom:6px">AI Difficulty</div>
+        <div class="grid3">
+          <button data-diff="novice" class="opt diff-opt">Novice</button>
+          <button data-diff="tactician" class="opt diff-opt act-v">Tactician</button>
+          <button data-diff="master" class="opt diff-opt">Master</button>
+        </div>
+      </div>
+
+      <button id="btnStartNew" class="btn btn-matcha disp" style="width:100%;padding:11px">Start Match</button>
+      <button id="btnOpenOnlineFromMenu" class="btn btn-outline-m" style="width:100%">Open Online Tea-House (2P)</button>
+      <button id="btnReplayTutorial" class="btn" style="width:100%">Replay Guided Tutorial</button>
+    </div>
+  </div>
+</div>
+
+<!-- RULES & CREDITS MODAL -->
+<div id="rulesModal" class="modal-bg hidden">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <div class="tabs">
+        <button id="tabRules" class="tab active">How to Play</button>
+        <button id="tabCredits" class="tab">Inspiration &amp; Credits</button>
+      </div>
+      <button id="btnCloseRules" class="btn" style="padding:4px 9px;min-height:28px">✕</button>
+    </div>
+    <div id="rulesBody" class="modal-body">
+      <div><strong style="color:var(--vermilion)">Objective:</strong> Claim every opposing octagonal <strong>Tea Pavilion (Base)</strong> by pointing a surviving Bamboo Striker or Three-Fold Fan directly at it, while keeping your pieces linked to your own Pavilion.</div>
+      <div><strong style="color:var(--matcha)">Advanced 6-Pointed Star Mode (2P or 3P):</strong> At the start, players alternate placing their Tea Pavilion inside their assigned outer star points (3 alternating tips each in 2P; 2 tips each in 3P). The 19-node <strong>Central Battleground</strong> is off limits for Pavilion placement! Each player gets <strong>20 Bamboo Strikers</strong> + 5 Specials. In 3P, eliminating a Pavilion removes that player's pieces—last Pavilion standing wins!</div>
+      <div><strong style="color:var(--vermilion)">Exchange &amp; Refill:</strong> Evolve a Striker into a Special, or replace a Special back with a Striker to return that Special to your tray. Once all 5 Specials are consumed from your tray, any lost Specials automatically refill.</div>
+      <div><strong style="color:var(--vermilion)">Resolution Order:</strong> 1) Special action → 2) Active attacks (mutual pointing = Standoff) → 3) Disconnected enemy pieces fade → 4) Surviving enemies counter-attack (illegal if your newly placed attacker is immediately captured!) → 5) Disconnected friendly pieces fade → 6) End-of-turn Pavilion check.</div>
+    </div>
+    <div id="creditsBody" class="modal-body hidden">
+      <div class="card card-m">
+        <div class="label" style="color:var(--matcha)">Tribute &amp; Nostalgia</div>
+        <p style="margin:0"><strong>MATSUKAZE</strong> is an original, clean-room web strategy game featuring an original title, Kyoto Matcha washi paper visuals, pentatonic bamboo audio, and original code.</p>
+        <p style="margin:0">It is <strong>heavily inspired by the nostalgia of playing the 2012 hexagonal strategy game created by Hyperfiction and Dominique Breton</strong> (originally signed by Johann Martinache in Annecy, France). Unfortunately, they no longer support or build that classic game for modern devices—so this independent tribute preserves its timeless tactical spirit for today's browsers.</p>
+      </div>
+      <div class="card">
+        <div class="label">IP &amp; Attribution Notice</div>
+        <p style="margin:0;font-size:12px;color:var(--ink-soft)">All original trademarks, art, and brand names remain the property of <strong>Hyperfiction</strong> and <strong>Dominique Breton</strong>. MATSUKAZE is a fan-made tribute and not an official Hyperfiction release.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WELCOME / TUTORIAL PROMPT MODAL -->
+<div id="welcomeModal" class="modal-bg hidden">
+  <div class="modal" style="max-width:420px;text-align:center">
+    <div class="modal-body" style="padding:24px;align-items:center;gap:12px">
+      <div class="disp" style="font-size:20px;color:var(--matcha);letter-spacing:.18em">MATSUKAZE</div>
+      <div style="font-size:12px;font-weight:700;color:var(--vermilion);text-transform:uppercase;letter-spacing:.08em">Classic &amp; 6-Pointed Star Editions</div>
+      <p style="margin:0;font-size:13px;color:var(--ink-soft);line-height:1.5">New to the hexagonal lattice? Take a quick 6-step guided walkthrough—or skip straight into Classic or 2P/3P Advanced Star mode.</p>
+      <div style="display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px">
+        <button id="btnStartTutorial" class="btn btn-matcha disp" style="width:100%;padding:11px">Start Guided Tutorial</button>
+        <button id="btnSkipWelcome" class="btn" style="width:100%;padding:10px">Skip Tutorial (Seasoned Player)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME OVER MODAL -->
+<div id="gameOverModal" class="modal-bg hidden">
+  <div class="modal" style="max-width:340px;text-align:center">
+    <div class="modal-body" style="padding:24px;align-items:center">
+      <div id="winTitle" class="disp" style="font-size:20px;color:var(--vermilion)">VERMILION WINS</div>
+      <div id="winReason" style="font-size:13px;color:var(--ink-soft)">Opposing Pavilion fell.</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="btnReviewBoard" class="btn">View Board</button>
+        <button id="btnPlayAgain" class="btn btn-matcha">Play Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // PeerJS loader with dual CDN fallback for Google Sites
+  let peerReadyPromise = null;
+  function ensurePeerJS() {
+    if (window.Peer) return Promise.resolve(true);
+    if (peerReadyPromise) return peerReadyPromise;
+    const load = (url) => new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = url; s.async = true;
+      s.onload = () => res(true); s.onerror = () => rej(new Error('load failed'));
+      document.head.appendChild(s);
+    });
+    peerReadyPromise = load('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')
+      .catch(() => load('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'))
+      .catch(() => false);
+    return peerReadyPromise;
+  }
+  const PEER_OPTS = { host:'0.peerjs.com', port:443, path:'/', secure:true, config:{ iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}] } };
+
+  // =========================================================================
+  // 1. MULTI-BOARD GEOMETRY (Classic 29-Node + Advanced 37-Node 6-Pointed Star)
+  // =========================================================================
+  const DIRS = [
+    { dc:0, dy:-2, angle:-Math.PI/2 }, { dc:1, dy:-1, angle:-Math.PI/6 },
+    { dc:1, dy:1,  angle:Math.PI/6  }, { dc:0, dy:2,  angle:Math.PI/2  },
+    { dc:-1,dy:1,  angle:5*Math.PI/6}, { dc:-1,dy:-1, angle:-5*Math.PI/6}
+  ];
+
+  function buildClassicBoard() {
+    const colRows = [[2,4,6,8,10],[1,3,5,7,9,11],[0,2,4,6,8,10,12],[1,3,5,7,9,11],[2,4,6,8,10]];
+    const nodes = [], coordMap = new Map();
+    for (let c = 0; c < colRows.length; c++) {
+      for (const y of colRows[c]) {
+        const id = nodes.length;
+        nodes.push({ id, col: c - 2, y: y - 6, isCore: true, tip: -1, neighbors: [-1,-1,-1,-1,-1,-1] });
+        coordMap.set(`${c - 2},${y - 6}`, id);
+      }
+    }
+    for (const n of nodes) for (let d = 0; d < 6; d++) {
+      const nid = coordMap.get(`${n.col + DIRS[d].dc},${n.y + DIRS[d].dy}`);
+      n.neighbors[d] = nid !== undefined ? nid : -1;
+    }
+    return {
+      id: 'CLASSIC',
+      name: 'Classic (29-Node)',
+      nodes,
+      coordMap,
+      maxBasic: 15,
+      defaultBases: { MATCHA: coordMap.get('0,-4'), VERMILION: coordMap.get('0,4') },
+      spanCols: 4,
+      spanRows: 6
+    };
+  }
+
+  function buildStarBoard() {
+    // Exact 37-node 6-Pointed Star (Hexagram): 19-node central battleground (R=2) + 6 outer 3-node star tips!
+    // Cube coords (q, r, s) with q+r+s=0 -> col = q, y = 2*r + q
+    // 6 tips in clockwise order:
+    //   Tip 0 (NW): s > 2   | Tip 1 (NE): r < -2  | Tip 2 (E): q > 2
+    //   Tip 3 (SE): s < -2  | Tip 4 (SW): r > 2   | Tip 5 (W): q < -2
+    const R = 2, nodes = [], coordMap = new Map();
+    for (let q = -4; q <= 4; q++) {
+      for (let r = -4; r <= 4; r++) {
+        const s = -q - r;
+        const inT1 = (q <= R && r <= R && s <= R);
+        const inT2 = (q >= -R && r >= -R && s >= -R);
+        if (!inT1 && !inT2) continue;
+        const isCore = Math.abs(q) <= R && Math.abs(r) <= R && Math.abs(s) <= R;
+        let tip = -1;
+        if (!isCore) {
+          if (s > R) tip = 0;       // NW
+          else if (r < -R) tip = 1; // NE
+          else if (q > R) tip = 2;  // E
+          else if (s < -R) tip = 3; // SE
+          else if (r > R) tip = 4;  // SW
+          else if (q < -R) tip = 5; // W
+        }
+        const col = q, y = 2 * r + q;
+        const id = nodes.length;
+        nodes.push({ id, col, y, isCore, tip, neighbors: [-1,-1,-1,-1,-1,-1] });
+        coordMap.set(`${col},${y}`, id);
+      }
+    }
+    for (const n of nodes) for (let d = 0; d < 6; d++) {
+      const nid = coordMap.get(`${n.col + DIRS[d].dc},${n.y + DIRS[d].dy}`);
+      n.neighbors[d] = nid !== undefined ? nid : -1;
+    }
+    return {
+      id: 'STAR',
+      name: 'Advanced Star (37-Node)',
+      nodes,
+      coordMap,
+      maxBasic: 20,
+      // 2P: 3 alternating star points each! (Even vs Odd tips)
+      // 3P: 2 star points each in 120° symmetric thirds!
+      tipOwners2P: { VERMILION: [4, 2, 0], MATCHA: [1, 3, 5] },
+      tipOwners3P: { VERMILION: [3, 4], MATCHA: [1, 2], INDIGO: [5, 0] },
+      spanCols: 8,
+      spanRows: 6
+    };
+  }
+
+  const BOARDS = { CLASSIC: buildClassicBoard(), STAR: buildStarBoard() };
+
+  const PLAYER_META = {
+    VERMILION: { name:'Vermilion', core:'#b94128', bright:'#d65c3e', cls:'vermilion', sel:'sel-v', tick:'on-v', dot:'dot-vermilion', btn:'btn-vermilion' },
+    MATCHA:    { name:'Matcha',    core:'#2e5a36', bright:'#4d8a4b', cls:'matcha',    sel:'sel-m', tick:'on-m', dot:'dot-matcha',    btn:'btn-matcha' },
+    INDIGO:    { name:'Indigo',    core:'#2b4c7e', bright:'#4773b5', cls:'indigo',    sel:'sel-i', tick:'on-i', dot:'dot-indigo',    btn:'btn-indigo' }
+  };
+
+  const PIECE_TYPES = {
+    BASE:      { name:'Tea Pavilion',   aggressive:false, advanced:false, rotatable:false, desc:'Your sanctuary. Guard it well.' },
+    STRIKER:   { name:'Bamboo Striker', aggressive:true,  advanced:false, rotatable:true,  desc:'Strikes 1 adjacent node in front.' },
+    TRIFAN:    { name:'Three-Fold Fan', aggressive:true,  advanced:true,  rotatable:true,  desc:'Strikes 3 adjacent nodes in a 120° fan.' },
+    RIPPLE:    { name:'Wind Ripple',    aggressive:false, advanced:true,  rotatable:false, desc:'Pushes all pieces (including Pavilions) outward along 6 axes.' },
+    ZENBELL:   { name:'Zen Bell',       aggressive:false, advanced:true,  rotatable:false, desc:'Turns all adjacent aggressive pieces directly away.' },
+    WHEEL_CCW: { name:'Waterwheel CCW', aggressive:false, advanced:true,  rotatable:false, desc:'Twists adjacent aggressive pieces 60° counter-clockwise.' },
+    WHEEL_CW:  { name:'Waterwheel CW',  aggressive:false, advanced:true,  rotatable:false, desc:'Twists adjacent aggressive pieces 60° clockwise.' }
+  };
+  const DECK_ORDER = ['STRIKER','TRIFAN','RIPPLE','ZENBELL','WHEEL_CCW','WHEEL_CW'];
+  const ADV_TYPES = ['TRIFAN','RIPPLE','ZENBELL','WHEEL_CCW','WHEEL_CW'];
+
+  // Pentatonic Kyoto Bamboo / Koto Web Audio SFX
+  const Sound = (() => {
+    let ctx = null, muted = false;
+    function tone(f, t, d, v = 0.1, ef = null, del = 0) {
+      if (muted) return;
+      if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime + del, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = t; o.frequency.setValueAtTime(f, now);
+      if (ef) o.frequency.exponentialRampToValueAtTime(Math.max(40, ef), now + d);
+      g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(v, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+      o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + d + 0.02);
+    }
+    return {
+      toggle: () => (muted = !muted),
+      select: () => tone(587.33,'sine',.09,.07,659.25),
+      rotate: () => tone(440,'triangle',.06,.06,493.88),
+      place: () => { tone(293.66,'triangle',.12,.11,220); tone(587.33,'sine',.18,.07,587,.02); },
+      repulse: () => { tone(220,'sine',.28,.11,146.83); tone(440,'triangle',.24,.07,293.66,.04); },
+      special: () => { tone(523.25,'sine',.2,.08,659.25); tone(783.99,'sine',.22,.06,987.77,.06); },
+      destroy: () => tone(196,'triangle',.22,.1,110),
+      chat: () => tone(880,'sine',.12,.05,1046.5),
+      error: () => tone(164.81,'triangle',.14,.08,130.81),
+      win: () => [440,523.25,587.33,783.99,880].forEach((f,i)=>tone(f,'sine',.38,.09,f,i*.1))
+    };
+  })();
+
+  // =========================================================================
+  // 2. CLEAN-ROOM 2P / 3P RULES ENGINE
+  // =========================================================================
+  function getBoardDef(st) { return BOARDS[st.boardId]; }
+
+  function createInitialState(boardId = 'CLASSIC', playerCount = 2, first = 'VERMILION') {
+    const def = BOARDS[boardId];
+    const players = (boardId === 'STAR' && playerCount === 3) ? ['VERMILION', 'MATCHA', 'INDIGO'] : ['VERMILION', 'MATCHA'];
+    const board = new Array(def.nodes.length).fill(null);
+    const reserves = {}, setupPlaced = {}, alive = {};
+    for (const pl of players) {
+      reserves[pl] = {
+        STRIKER: def.maxBasic,
+        advanced: { TRIFAN:'AVAILABLE', RIPPLE:'AVAILABLE', ZENBELL:'AVAILABLE', WHEEL_CCW:'AVAILABLE', WHEEL_CW:'AVAILABLE' }
+      };
+      setupPlaced[pl] = 0;
+      alive[pl] = true;
+    }
+
+    let phase = 'SETUP';
+    if (boardId === 'CLASSIC') {
+      board[def.defaultBases.MATCHA] = { owner:'MATCHA', type:'BASE', dir:3 };
+      board[def.defaultBases.VERMILION] = { owner:'VERMILION', type:'BASE', dir:0 };
+    } else {
+      // Advanced Star: Phase 0 is PLACE_BASE (players alternate choosing a star point; central 19 nodes off-limits!)
+      phase = 'PLACE_BASE';
+    }
+
+    const firstP = players.includes(first) ? first : players[0];
+    return {
+      boardId, players, alive, board, reserves,
+      firstPlayer: firstP, currentPlayer: firstP,
+      phase, setupPlaced, turnNumber: 1, winner: null, winReason: ''
+    };
+  }
+
+  function cloneState(s) {
+    const reserves = {};
+    for (const pl of s.players) reserves[pl] = { STRIKER: s.reserves[pl].STRIKER, advanced: { ...s.reserves[pl].advanced } };
+    return {
+      boardId: s.boardId, players: [...s.players], alive: { ...s.alive },
+      board: s.board.map(p => (p ? { ...p } : null)), reserves,
+      firstPlayer: s.firstPlayer, currentPlayer: s.currentPlayer,
+      phase: s.phase, setupPlaced: { ...s.setupPlaced },
+      turnNumber: s.turnNumber, winner: s.winner, winReason: s.winReason
+    };
+  }
+
+  function nextAlivePlayer(st, cur) {
+    const idx = st.players.indexOf(cur);
+    for (let step = 1; step <= st.players.length; step++) {
+      const p = st.players[(idx + step) % st.players.length];
+      if (st.alive[p]) return p;
+    }
+    return cur;
+  }
+
+  const findBase = (b, pl) => b.findIndex(p => p && p.owner === pl && p.type === 'BASE');
+  const getAtkDirs = (p) => !p ? [] : p.type === 'STRIKER' ? [p.dir] : p.type === 'TRIFAN' ? [(p.dir+5)%6, p.dir, (p.dir+1)%6] : [];
+  function getAtkTargets(def, b, id) {
+    return getAtkDirs(b[id]).map(d => ({ targetId: def.nodes[id].neighbors[d], dir: d })).filter(x => x.targetId !== -1);
+  }
+  function doesPointAt(def, b, fromId, toId) {
+    return getAtkDirs(b[fromId]).some(d => def.nodes[fromId].neighbors[d] === toId);
+  }
+  function getConnected(def, b, pl) {
+    const base = findBase(b, pl), vis = new Set(); if (base === -1) return vis;
+    const q = [base]; vis.add(base);
+    while (q.length) {
+      const c = q.shift();
+      for (const n of def.nodes[c].neighbors) if (n !== -1 && !vis.has(n) && b[n] && b[n].owner === pl) { vis.add(n); q.push(n); }
+    }
+    return vis;
+  }
+  function checkRecharge(st, pl) {
+    const adv = st.reserves[pl].advanced;
+    if (ADV_TYPES.every(t => adv[t] !== 'AVAILABLE') && ADV_TYPES.some(t => adv[t] === 'LOST')) {
+      for (const t of ADV_TYPES) if (adv[t] === 'LOST') adv[t] = 'AVAILABLE';
+      return true;
+    }
+    return false;
+  }
+  function destroyPiece(def, st, id) {
+    const p = st.board[id]; if (!p || p.type === 'BASE') return;
+    if (p.type === 'STRIKER') st.reserves[p.owner].STRIKER = Math.min(def.maxBasic, st.reserves[p.owner].STRIKER + 1);
+    else if (PIECE_TYPES[p.type].advanced) st.reserves[p.owner].advanced[p.type] = 'LOST';
+    st.board[id] = null;
+  }
+  function getPlayerAllowedTips(st, pl) {
+    const def = getBoardDef(st);
+    if (def.id !== 'STAR') return [];
+    const map = st.players.length === 3 ? def.tipOwners3P : def.tipOwners2P;
+    return map[pl] || [];
+  }
+  function isAvail(st, pl, t) {
+    if (st.phase === 'PLACE_BASE') return t === 'BASE';
+    if (t === 'STRIKER') return st.reserves[pl].STRIKER > 0;
+    return PIECE_TYPES[t] && PIECE_TYPES[t].advanced && st.reserves[pl].advanced[t] === 'AVAILABLE';
+  }
+
+  function isStructLegal(st, pl, t, id, dir = 0) {
+    const def = getBoardDef(st);
+    if (id < 0 || id >= def.nodes.length || !isAvail(st, pl, t)) return false;
+    const ex = st.board[id];
+
+    // Phase 0: PLACE_BASE (Advanced Star only — must be empty node in player's assigned star points; central battleground is OFF LIMITS!)
+    if (st.phase === 'PLACE_BASE') {
+      if (t !== 'BASE' || ex !== null) return false;
+      const node = def.nodes[id];
+      if (node.isCore) return false; // Central battleground off limits!
+      return getPlayerAllowedTips(st, pl).includes(node.tip);
+    }
+
+    const myB = findBase(st.board, pl);
+    if (myB === -1) return false;
+
+    if (st.phase === 'SETUP') {
+      if (t !== 'STRIKER' || ex !== null) return false;
+      if (def.nodes[myB].neighbors.includes(id)) return true;
+      // If Pavilion is on an outer star-tip vertex (only 2 neighbors) and all its neighbors are full, allow extending from own pieces!
+      const baseHasEmptyNeighbor = def.nodes[myB].neighbors.some(n => n !== -1 && st.board[n] === null);
+      if (!baseHasEmptyNeighbor) {
+        return def.nodes[id].neighbors.some(n => n !== -1 && st.board[n] && st.board[n].owner === pl);
+      }
+      return false;
+    }
+
+    const isAdv = PIECE_TYPES[t].advanced;
+    if (ex !== null) {
+      return ex.owner === pl && ex.type !== 'BASE' && ((ex.type === 'STRIKER' && isAdv) || (PIECE_TYPES[ex.type].advanced && t === 'STRIKER'));
+    }
+
+    let adjF = false, adjMyB = false;
+    const adjEnemyBases = [];
+    for (const n of def.nodes[id].neighbors) {
+      if (n === -1) continue;
+      if (n === myB) adjMyB = true;
+      if (st.board[n] && st.board[n].owner === pl) adjF = true;
+      if (st.board[n] && st.board[n].type === 'BASE' && st.board[n].owner !== pl) adjEnemyBases.push(n);
+    }
+    if (!adjF || (isAdv && adjMyB)) return false;
+    if (adjEnemyBases.length > 0) {
+      if (!PIECE_TYPES[t].aggressive) return false;
+      const hitsAnyEnemyBase = getAtkDirs({ type: t, dir }).some(d => adjEnemyBases.includes(def.nodes[id].neighbors[d]));
+      if (!hitsAnyEnemyBase) return false;
+    }
+    return true;
+  }
+
+  function simulateMove(st, pl, t, id, dir = 0) {
+    const def = getBoardDef(st);
+    if (!isStructLegal(st, pl, t, id, dir)) {
+      if (st.phase === 'PLACE_BASE' && id >= 0 && id < def.nodes.length && def.nodes[id].isCore) {
+        return { legal:false, reason:'Central battleground is off limits for Pavilion placement!' };
+      }
+      return { legal:false, reason:'Invalid placement location.' };
+    }
+
+    const next = cloneState(st);
+    const events = { placed:{ nodeId:id, player:pl, type:t, dir }, pushes:[], rotations:[], attacks:[], destroyed:[], recharged:[], eliminated:[] };
+
+    // PHASE 0: PLACE_BASE
+    if (st.phase === 'PLACE_BASE') {
+      next.board[id] = { owner:pl, type:'BASE', dir: pl === 'VERMILION' ? 0 : 3 };
+      const allBasesPlaced = next.players.every(p => findBase(next.board, p) !== -1);
+      if (allBasesPlaced) {
+        next.phase = 'SETUP';
+        next.currentPlayer = next.firstPlayer;
+      } else {
+        next.currentPlayer = nextAlivePlayer(next, pl);
+      }
+      return { legal:true, nextState:next, events };
+    }
+
+    // Consume / exchange piece
+    const ex = next.board[id];
+    if (ex) {
+      if (ex.type === 'STRIKER') next.reserves[pl].STRIKER = Math.min(def.maxBasic, next.reserves[pl].STRIKER + 1);
+      else if (PIECE_TYPES[ex.type].advanced) next.reserves[pl].advanced[ex.type] = 'AVAILABLE';
+    }
+    if (t === 'STRIKER') next.reserves[pl].STRIKER -= 1;
+    else if (PIECE_TYPES[t].advanced) next.reserves[pl].advanced[t] = 'ON_BOARD';
+    next.board[id] = { owner:pl, type:t, dir };
+
+    // PHASE 1: SETUP (3 Strikers each)
+    if (st.phase === 'SETUP') {
+      next.setupPlaced[pl] += 1;
+      if (next.setupPlaced[pl] >= 3) {
+        const allDone = next.players.every(p => next.setupPlaced[p] >= 3);
+        if (allDone) {
+          next.phase = 'PLAY';
+          next.currentPlayer = next.firstPlayer;
+        } else {
+          next.currentPlayer = nextAlivePlayer(next, pl);
+        }
+      }
+      return { legal:true, nextState:next, events };
+    }
+
+    // =========================================================================
+    // PHASE 2: PLAY RESOLUTION ORDER (Multi-player safe + Guarded-Snipe Fixed!)
+    // =========================================================================
+    // Step 1: Special Action
+    if (t === 'ZENBELL') {
+      for (let d = 0; d < 6; d++) {
+        const n = def.nodes[id].neighbors[d];
+        if (n !== -1 && next.board[n] && PIECE_TYPES[next.board[n].type].aggressive && next.board[n].dir !== d) {
+          events.rotations.push({ nodeId:n, fromDir:next.board[n].dir, toDir:d }); next.board[n].dir = d;
+        }
+      }
+    } else if (t === 'WHEEL_CCW' || t === 'WHEEL_CW') {
+      const step = t === 'WHEEL_CW' ? 1 : 5;
+      for (let d = 0; d < 6; d++) {
+        const n = def.nodes[id].neighbors[d];
+        if (n !== -1 && next.board[n] && PIECE_TYPES[next.board[n].type].aggressive) {
+          const fromDir = next.board[n].dir, toDir = (fromDir + step) % 6;
+          next.board[n].dir = toDir; events.rotations.push({ nodeId:n, fromDir, toDir });
+        }
+      }
+    } else if (t === 'RIPPLE') {
+      for (let d = 0; d < 6; d++) {
+        const ray = []; let c = def.nodes[id].neighbors[d];
+        while (c !== -1) { ray.push(c); c = def.nodes[c].neighbors[d]; }
+        let w = ray.length - 1;
+        for (let i = ray.length - 1; i >= 0; i--) {
+          const cid = ray[i];
+          if (next.board[cid] !== null) {
+            if (i !== w) { const tid = ray[w], mp = next.board[cid]; next.board[tid] = mp; next.board[cid] = null; events.pushes.push({ fromId:cid, toId:tid, piece:{ ...mp } }); }
+            w--;
+          }
+        }
+      }
+    }
+
+    // Step 2: Active player attacks non-base enemy pieces (across all opponents)
+    const killEn = new Set();
+    for (let i = 0; i < def.nodes.length; i++) {
+      const p = next.board[i]; if (!p || p.owner !== pl || !PIECE_TYPES[p.type].aggressive) continue;
+      for (const { targetId } of getAtkTargets(def, next.board, i)) {
+        const tg = next.board[targetId]; if (!tg || tg.owner === pl || tg.type === 'BASE') continue;
+        const mut = PIECE_TYPES[tg.type].aggressive && doesPointAt(def, next.board, targetId, i);
+        events.attacks.push({ fromId:i, toId:targetId, attacker:pl, standoff:mut });
+        if (!mut) killEn.add(targetId);
+      }
+    }
+    for (const tid of killEn) { events.destroyed.push({ nodeId:tid, piece:{ ...next.board[tid] }, cause:'attack' }); destroyPiece(def, next, tid); }
+
+    // Step 3: Remove isolated pieces for ALL opponents (before opponents counter-attack)
+    for (const opp of next.players) {
+      if (opp === pl || !next.alive[opp]) continue;
+      const ec = getConnected(def, next.board, opp);
+      for (let i = 0; i < def.nodes.length; i++) {
+        if (next.board[i] && next.board[i].owner === opp && !ec.has(i)) {
+          events.destroyed.push({ nodeId:i, piece:{ ...next.board[i] }, cause:'isolated' });
+          destroyPiece(def, next, i);
+        }
+      }
+    }
+
+    // Step 4: Surviving opponent pieces counter-attack (against active player & other enemies) BEFORE Base check!
+    let selfDead = false;
+    const killCounter = new Set();
+    for (let i = 0; i < def.nodes.length; i++) {
+      const p = next.board[i]; if (!p || p.owner === pl || !next.alive[p.owner] || !PIECE_TYPES[p.type].aggressive) continue;
+      for (const { targetId } of getAtkTargets(def, next.board, i)) {
+        const tg = next.board[targetId]; if (!tg || tg.owner === p.owner || tg.type === 'BASE') continue;
+        const mut = PIECE_TYPES[tg.type].aggressive && doesPointAt(def, next.board, targetId, i);
+        events.attacks.push({ fromId:i, toId:targetId, attacker:p.owner, standoff:mut });
+        if (!mut) killCounter.add(targetId);
+      }
+    }
+    for (const tid of killCounter) {
+      if (tid === id) selfDead = true;
+      events.destroyed.push({ nodeId:tid, piece:{ ...next.board[tid] }, cause:'attack' });
+      destroyPiece(def, next, tid);
+    }
+
+    // Step 5: Remove isolated pieces for ALL alive players (including active player)
+    for (const pName of next.players) {
+      if (!next.alive[pName]) continue;
+      const ac = getConnected(def, next.board, pName);
+      for (let i = 0; i < def.nodes.length; i++) {
+        if (next.board[i] && next.board[i].owner === pName && !ac.has(i)) {
+          if (i === id && pName === pl) selfDead = true;
+          events.destroyed.push({ nodeId:i, piece:{ ...next.board[i] }, cause:'isolated' });
+          destroyPiece(def, next, i);
+        }
+      }
+    }
+
+    // Forbidden Suicide Check: cannot place an aggressive piece if it is immediately captured/isolated!
+    if (PIECE_TYPES[t].aggressive && selfDead) {
+      return { legal:false, reason:'Forbidden: piece would be immediately captured!' };
+    }
+
+    for (const pName of next.players) {
+      if (next.alive[pName] && checkRecharge(next, pName)) events.recharged.push(pName);
+    }
+
+    // Step 6 (End of Turn): Check if any SURVIVING aggressive piece points at an opposing Pavilion!
+    // Check opponents first (active player priority), then active player
+    const orderCheck = [...next.players.filter(p => p !== pl && next.alive[p]), pl];
+    for (const victim of orderCheck) {
+      if (!next.alive[victim]) continue;
+      const vBase = findBase(next.board, victim);
+      if (vBase === -1) continue;
+      let hitBy = null;
+      for (let i = 0; i < def.nodes.length; i++) {
+        const p = next.board[i];
+        if (p && p.owner !== victim && next.alive[p.owner] && PIECE_TYPES[p.type].aggressive && doesPointAt(def, next.board, i, vBase)) {
+          hitBy = p.owner;
+          events.attacks.push({ fromId:i, toId:vBase, attacker:p.owner, standoff:false });
+          break;
+        }
+      }
+      if (hitBy) {
+        next.alive[victim] = false;
+        events.eliminated.push({ victim, killer: hitBy });
+        // Remove eliminated player's Pavilion and all their remaining pieces!
+        for (let i = 0; i < def.nodes.length; i++) {
+          if (next.board[i] && next.board[i].owner === victim) {
+            events.destroyed.push({ nodeId:i, piece:{ ...next.board[i] }, cause: next.board[i].type === 'BASE' ? 'base' : 'isolated' });
+            next.board[i] = null;
+          }
+        }
+        const remaining = next.players.filter(p => next.alive[p]);
+        if (remaining.length <= 1) {
+          next.phase = 'GAME_OVER';
+          next.winner = remaining[0] || pl;
+          next.winReason = `${PLAYER_META[next.winner].name} is the last Pavilion standing!`;
+          return { legal:true, nextState:next, events };
+        }
+      }
+    }
+
+    // Check if all remaining Pavilions touch each other -> Draw
+    const rem = next.players.filter(p => next.alive[p]);
+    if (rem.length === 2) {
+      const b1 = findBase(next.board, rem[0]), b2 = findBase(next.board, rem[1]);
+      if (b1 !== -1 && b2 !== -1 && def.nodes[b1].neighbors.includes(b2)) {
+        next.phase = 'GAME_OVER'; next.winner = 'DRAW'; next.winReason = 'Both Pavilions met — Draw.';
+        return { legal:true, nextState:next, events };
+      }
+    }
+
+    next.currentPlayer = nextAlivePlayer(next, pl);
+    next.turnNumber += 1;
+    return { legal:true, nextState:next, events };
+  }
+
+  function getAllLegalMoves(st, pl) {
+    const def = getBoardDef(st), out = [];
+    const types = st.phase === 'PLACE_BASE' ? ['BASE'] : (st.phase === 'SETUP' ? ['STRIKER'] : DECK_ORDER);
+    for (const t of types) {
+      if (!isAvail(st, pl, t)) continue;
+      const dirs = PIECE_TYPES[t].rotatable ? [0,1,2,3,4,5] : [0];
+      for (let i = 0; i < def.nodes.length; i++) for (const d of dirs) {
+        if (!isStructLegal(st, pl, t, i, d)) continue;
+        const r = simulateMove(st, pl, t, i, d);
+        if (r.legal) out.push({ pieceType:t, nodeId:i, dir:d, nextState:r.nextState, events:r.events });
+      }
+    }
+    return out;
+  }
+  function getLegalNodes(st, pl, t) {
+    const def = getBoardDef(st), m = new Map();
+    const effType = st.phase === 'PLACE_BASE' ? 'BASE' : t;
+    if (!isAvail(st, pl, effType)) return m;
+    const dirs = PIECE_TYPES[effType].rotatable ? [0,1,2,3,4,5] : [0];
+    for (let i = 0; i < def.nodes.length; i++) {
+      const v = [];
+      for (const d of dirs) if (isStructLegal(st, pl, effType, i, d) && simulateMove(st, pl, effType, i, d).legal) v.push(d);
+      if (v.length) m.set(i, v);
+    }
+    return m;
+  }
+  function hexDist(def, a, b) {
+    if (a < 0 || b < 0) return 9;
+    const na = def.nodes[a], nb = def.nodes[b], dc = Math.abs(na.col-nb.col), dy = Math.abs(na.y-nb.y);
+    return dc + Math.max(0, (dy-dc)/2);
+  }
+  function evalState(st, ai) {
+    const def = getBoardDef(st);
+    if (st.phase === 'GAME_OVER') return st.winner === ai ? 1e5 : (st.winner === 'DRAW' ? 0 : -1e5);
+    if (!st.alive[ai]) return -1e5;
+    const aiB = findBase(st.board, ai);
+    const oppBases = st.players.filter(p => p !== ai && st.alive[p]).map(p => findBase(st.board, p)).filter(id => id !== -1);
+    const nearestOppBase = (id) => oppBases.length ? Math.min(...oppBases.map(ob => hexDist(def, id, ob))) : 4;
+    let sc = 0, ap = 0, op = 0, am = 99, om = 99;
+    for (let i = 0; i < def.nodes.length; i++) {
+      const p = st.board[i]; if (!p || p.type === 'BASE') continue;
+      const v = p.type === 'TRIFAN' ? 28 : (PIECE_TYPES[p.type].advanced ? 22 : 16);
+      if (p.owner === ai) { ap++; sc += v; const d = nearestOppBase(i); if (d < am) am = d; sc += Math.max(0, 7-d)*3.5; }
+      else { op++; sc -= v * (st.players.length === 3 ? 0.65 : 1); const d = hexDist(def, i, aiB); if (d < om) om = d; sc -= Math.max(0, 7-d)*3.6; }
+    }
+    return sc + (7-am)*9 - (7-om)*11 + (ap-op)*3;
+  }
+  function chooseAI(st, ai, diff) {
+    const def = getBoardDef(st), moves = getAllLegalMoves(st, ai);
+    if (!moves.length) return null;
+
+    // PLACE_BASE: prefer inner star-point nodes (more neighbors!) farthest from already-placed enemy Pavilions
+    if (st.phase === 'PLACE_BASE') {
+      const placedEnemyBases = st.players.filter(p => p !== ai).map(p => findBase(st.board, p)).filter(id => id !== -1);
+      const scored = moves.map(m => {
+        const deg = def.nodes[m.nodeId].neighbors.filter(n => n !== -1).length;
+        const dist = placedEnemyBases.length ? Math.min(...placedEnemyBases.map(b => hexDist(def, m.nodeId, b))) : 5;
+        return { m, s: deg * 12 + dist * 6 + Math.random() * 5 };
+      }).sort((a,b) => b.s - a.s);
+      return scored[0].m;
+    }
+
+    if (st.phase === 'SETUP') {
+      const oppBases = st.players.filter(p => p !== ai).map(p => findBase(st.board, p)).filter(id => id !== -1);
+      const scored = moves.map(m => {
+        const d = oppBases.length ? Math.min(...oppBases.map(b => hexDist(def, m.nodeId, b))) : 4;
+        const tgt = def.nodes[m.nodeId].neighbors[m.dir];
+        const aim = (tgt !== -1 && oppBases.length) ? Math.min(...oppBases.map(b => hexDist(def, tgt, b))) : 5;
+        return { m, s: (10 - d) * 10 + (10 - aim) * 8 + Math.random() * 5 };
+      }).sort((a,b) => b.s - a.s);
+      return scored[0].m;
+    }
+
+    const win = moves.find(m => m.nextState.phase === 'GAME_OVER' && m.nextState.winner === ai);
+    if (win) return win;
+    const elim = moves.find(m => m.events.eliminated.length > 0 && m.nextState.alive[ai]);
+    if (elim) return elim;
+
+    const scored = moves.map(m => ({ m, s: evalState(m.nextState, ai) + m.events.destroyed.filter(d => d.piece.owner !== ai).length * 18 })).sort((a,b)=>b.s-a.s);
+    if (diff === 'novice') return scored[Math.floor(Math.random()*Math.min(6,scored.length))].m;
+    const topK = diff === 'master' ? Math.min(10, scored.length) : Math.min(5, scored.length);
+    let best = scored[0].m, bestV = -Infinity;
+    for (let i = 0; i < topK; i++) {
+      const c = scored[i].m, nxt = c.nextState.currentPlayer;
+      const om = getAllLegalMoves(c.nextState, nxt);
+      if (!om.length) return c;
+      if (om.some(x => !x.nextState.alive[ai])) continue;
+      const w = Math.min(...om.slice(0, 40).map(x => evalState(x.nextState, ai))) + scored[i].s * 0.1 + Math.random() * 3;
+      if (w > bestV) { bestV = w; best = c; }
+    }
+    return best;
+  }
+
+  // =========================================================================
+  // 3. APP STATE & MULTIPLAYER
+  // =========================================================================
+  const app = {
+    boardPref: 'CLASSIC',
+    playerCountPref: 2,
+    mode: 'AI', // 'AI' | 'PVP' | 'ONLINE'
+    aiDiff: 'tactician',
+    state: createInitialState('CLASSIC', 2, 'VERMILION'),
+    history: [],
+    sel: 'STRIKER', staged: null, hover: -1, aiThink: false, aiTimer: null,
+    w: 600, h: 600, pos: [], r: 30, clock: 0,
+    anims: { pulses:[], beams:[], particles:[], slides:[], rotations:[] },
+    net: { peer:null, conn:null, myColor:null, code:'', myName:'Guest', oppName:'Opponent', searching:false, unread:0 },
+    tut: { active:false, step:0, highlightNode:-1 }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('gameCanvas'), ctx = canvas.getContext('2d'), container = $('canvasContainer');
+
+  let toastT = null;
+  function toast(msg) {
+    const el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function isHumanTurn() {
+    if (app.state.phase === 'GAME_OVER') return false;
+    if (app.mode === 'PVP') return true;
+    if (app.mode === 'ONLINE') return app.net.conn && app.net.conn.open && app.state.currentPlayer === app.net.myColor;
+    return app.state.currentPlayer === 'VERMILION';
+  }
+
+  // --- CHAT & ONLINE (2P) ---
+  function addChat(sender, text, kind = 'peer') {
+    const box = $('chatMessages'), row = document.createElement('div');
+    if (kind === 'system') { row.className = 'chat-sys'; row.textContent = text; }
+    else {
+      row.className = `chat-row ${kind === 'me' ? 'me' : 'peer'}`;
+      const m = document.createElement('div'); m.className = 'chat-sender'; m.textContent = sender;
+      const b = document.createElement('div'); b.className = 'chat-bubble'; b.textContent = text;
+      row.appendChild(m); row.appendChild(b);
+    }
+    box.appendChild(row); box.scrollTop = box.scrollHeight;
+    if (kind === 'peer' && $('chatDrawer').classList.contains('hidden')) {
+      app.net.unread += 1; $('chatUnread').textContent = app.net.unread; $('chatUnread').classList.remove('hidden'); Sound.chat();
+    }
+  }
+  function sendChat(txt) {
+    const c = txt.trim(); if (!c) return;
+    const nm = ($('playerNameInput').value || 'Guest').trim() || 'Guest';
+    addChat(nm, c, 'me');
+    if (app.net.conn && app.net.conn.open) app.net.conn.send({ kind:'chat', sender:nm, text:c });
+    else addChat('', 'Connect in Online Tea-House to chat live with an opponent.', 'system');
+  }
+  const ROOM_PFX = 'matsukaze-room-v1-', QUEUE_PFX = 'matsukaze-slot-v1-', QUEUE_MAX = 12;
+  function setNetStatus(msg, ok = false) {
+    $('netStatusText').textContent = msg;
+    $('btnLeaveOnline').classList.toggle('hidden', !app.net.peer && !app.net.conn);
+    $('chatStatusDot').className = `dot ${ok ? 'dot-matcha' : 'dot-gray'}`;
+    $('onlineDot').className = `dot ${ok ? 'dot-matcha' : 'dot-gray'}`;
+  }
+  function cleanupNet(silent = false) {
+    app.net.searching = false;
+    if (app.net.conn) { try { app.net.conn.close(); } catch(_) {} app.net.conn = null; }
+    if (app.net.peer) { try { app.net.peer.destroy(); } catch(_) {} app.net.peer = null; }
+    app.net.myColor = null; app.net.code = '';
+    $('roomCodeDisplay').classList.add('hidden'); $('btnCopyCode').classList.add('hidden');
+    if (!silent) { setNetStatus('Offline — solo or local play active.', false); if (app.mode === 'ONLINE') { app.mode = 'AI'; renderHUD(); } }
+  }
+  function attachConn(conn, myColor, boardId) {
+    app.net.conn = conn; app.net.myColor = myColor; app.net.searching = false;
+    const onOpen = () => {
+      app.mode = 'ONLINE';
+      app.state = createInitialState(boardId || 'CLASSIC', 2, 'VERMILION');
+      app.history = []; app.sel = app.state.phase === 'PLACE_BASE' ? 'BASE' : 'STRIKER'; clearStaged(); resize();
+      $('gameOverModal').classList.add('hidden'); $('onlineModal').classList.add('hidden');
+      app.net.myName = ($('playerNameInput').value || 'Guest').trim() || 'Guest';
+      conn.send({ kind:'hello', name:app.net.myName, boardId: app.state.boardId });
+      setNetStatus(`Connected! You play ${myColor === 'VERMILION' ? 'Vermilion' : 'Matcha'}.`, true);
+      addChat('', `Match started (${BOARDS[app.state.boardId].name})! You play ${myColor === 'VERMILION' ? 'Vermilion' : 'Matcha'}.`, 'system');
+      Sound.win(); renderHUD();
+    };
+    if (conn.open) onOpen(); else conn.on('open', onOpen);
+    conn.on('data', (d) => {
+      if (!d || typeof d !== 'object') return;
+      if (d.kind === 'hello') {
+        app.net.oppName = d.name || 'Opponent';
+        if (myColor === 'MATCHA' && d.boardId && d.boardId !== app.state.boardId) {
+          app.state = createInitialState(d.boardId, 2, 'VERMILION'); resize();
+        }
+        addChat('', `${app.net.oppName} joined!`, 'system'); renderHUD();
+      }
+      else if (d.kind === 'move') commitMove(d.pieceType, d.nodeId, d.dir, false, true);
+      else if (d.kind === 'chat') addChat(d.sender || app.net.oppName, d.text, 'peer');
+      else if (d.kind === 'rematch') { app.state = createInitialState(app.state.boardId, 2, 'VERMILION'); app.history = []; ensureSel(); clearStaged(); $('gameOverModal').classList.add('hidden'); addChat('','Rematch started!','system'); renderHUD(); }
+    });
+    conn.on('close', () => { addChat('','Opponent disconnected.','system'); toast('Opponent disconnected.'); cleanupNet(false); });
+    conn.on('error', () => { toast('Connection lost.'); cleanupNet(false); });
+  }
+  async function createRoom() {
+    setNetStatus('Loading multiplayer engine...', false);
+    if (!(await ensurePeerJS()) || !window.Peer) { setNetStatus('Multiplayer unavailable.', false); return; }
+    cleanupNet(true);
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = ''; for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random()*chars.length)];
+    app.net.code = code; $('roomCodeValue').textContent = code;
+    $('roomCodeDisplay').classList.remove('hidden'); $('btnCopyCode').classList.remove('hidden');
+    setNetStatus(`Creating room ${code}...`, false);
+    try {
+      const peer = new window.Peer(ROOM_PFX + code, PEER_OPTS); app.net.peer = peer;
+      peer.on('open', () => setNetStatus(`Room ${code} ready! Waiting for opponent...`, false));
+      peer.on('connection', (c) => { if (app.net.conn && app.net.conn.open) { c.close(); return; } attachConn(c, 'VERMILION', app.boardPref); });
+      peer.on('error', (e) => setNetStatus(`Room error (${e.type || 'network'}).`, false));
+    } catch(_) { setNetStatus('Could not initialize room.', false); }
+  }
+  async function joinRoom(raw) {
+    const code = (raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length < 4) { toast('Enter a 6-character room code.'); return; }
+    setNetStatus(`Connecting to ${code}...`, false);
+    if (!(await ensurePeerJS()) || !window.Peer) { setNetStatus('Multiplayer unavailable.', false); return; }
+    cleanupNet(true);
+    try {
+      const peer = new window.Peer(PEER_OPTS); app.net.peer = peer;
+      peer.on('open', () => attachConn(peer.connect(ROOM_PFX + code, { reliable:true }), 'MATCHA', 'CLASSIC'));
+      peer.on('error', (e) => setNetStatus(`Could not join ${code} (${e.type || 'not found'}).`, false));
+    } catch(_) { setNetStatus('Could not join room.', false); }
+  }
+  async function quickMatch() {
+    setNetStatus('Scanning public queue...', false);
+    if (!(await ensurePeerJS()) || !window.Peer) { setNetStatus('Matchmaking unavailable.', false); return; }
+    cleanupNet(true); app.net.searching = true;
+    let slot = 1;
+    function trySlot() {
+      if (!app.net.searching) return;
+      const tid = QUEUE_PFX + slot;
+      try {
+        const peer = new window.Peer(tid, PEER_OPTS); app.net.peer = peer;
+        peer.on('open', () => setNetStatus(`In random queue (Slot #${slot}) — waiting...`, false));
+        peer.on('connection', (c) => { if (app.net.conn && app.net.conn.open) { c.close(); return; } attachConn(c, 'VERMILION', app.boardPref); });
+        peer.on('error', (e) => {
+          if (!app.net.searching) return;
+          if (e.type === 'unavailable-id') {
+            try { peer.destroy(); } catch(_) {}
+            const gp = new window.Peer(PEER_OPTS); app.net.peer = gp; let done = false;
+            gp.on('open', () => {
+              const c = gp.connect(tid, { reliable:true });
+              const tm = setTimeout(() => { if (!done && app.net.searching) { try { gp.destroy(); } catch(_) {} slot = (slot % QUEUE_MAX) + 1; trySlot(); } }, 3500);
+              c.on('open', () => { done = true; clearTimeout(tm); });
+              attachConn(c, 'MATCHA', 'CLASSIC');
+            });
+            gp.on('error', () => { if (!done && app.net.searching) { try { gp.destroy(); } catch(_) {} slot = (slot % QUEUE_MAX) + 1; trySlot(); } });
+          } else setNetStatus(`Queue error (${e.type || 'blocked'}).`, false);
+        });
+      } catch(_) { setNetStatus('Matchmaking unavailable.', false); }
+    }
+    trySlot();
+  }
+
+  // =========================================================================
+  // 4. SVG ICONS & HUD
+  // =========================================================================
+  function pieceSVG(t, col, st) {
+    const s = st === 'LOST' ? '#9c9383' : (st === 'ON_BOARD' ? '#7a7264' : col);
+    const f = st === 'LOST' ? 'rgba(156,147,131,.15)' : (st === 'ON_BOARD' ? 'rgba(122,114,100,.15)' : 'rgba(255,252,245,.92)');
+    let inn = '';
+    if (t === 'STRIKER') inn = `<circle cx="24" cy="24" r="8.5" fill="none" stroke="${s}" stroke-width="2"/><path d="M24 24 L24 7 M20 12 L24 6 L28 12" fill="none" stroke="${s}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+    else if (t === 'TRIFAN') inn = `<circle cx="24" cy="25" r="7" fill="none" stroke="${s}" stroke-width="2"/><path d="M24 22 L24 7 M21 23 L11 14 M27 23 L37 14" stroke="${s}" stroke-width="2.3" stroke-linecap="round"/>`;
+    else if (t === 'RIPPLE') {
+      let sp = ''; for (let i=0;i<6;i++){const a=(i*60-90)*Math.PI/180; sp+=`<line x1="${(24+Math.cos(a)*8).toFixed(1)}" y1="${(24+Math.sin(a)*8).toFixed(1)}" x2="${(24+Math.cos(a)*15).toFixed(1)}" y2="${(24+Math.sin(a)*15).toFixed(1)}" stroke="${s}" stroke-width="2" stroke-linecap="round"/>`;}
+      inn = `<circle cx="24" cy="24" r="5" fill="${s}"/>${sp}`;
+    } else if (t === 'ZENBELL') inn = `<path d="M16 28 Q24 12 32 28 Z" fill="none" stroke="${s}" stroke-width="2.1" stroke-linejoin="round"/><circle cx="24" cy="31" r="2.2" fill="${s}"/>`;
+    else if (t === 'WHEEL_CCW') inn = `<circle cx="24" cy="24" r="3.5" fill="${s}"/><path d="M33 24 A9 9 0 1 1 24 15" fill="none" stroke="${s}" stroke-width="2.2" stroke-linecap="round"/><path d="M24 11.5 L20 15.2 L24.5 18.2" fill="none" stroke="${s}" stroke-width="2" stroke-linecap="round"/>`;
+    else inn = `<circle cx="24" cy="24" r="3.5" fill="${s}"/><path d="M15 24 A9 9 0 1 0 24 15" fill="none" stroke="${s}" stroke-width="2.2" stroke-linecap="round"/><path d="M24 11.5 L28 15.2 L23.5 18.2" fill="none" stroke="${s}" stroke-width="2" stroke-linecap="round"/>`;
+    return `<svg viewBox="0 0 48 48" style="width:100%;height:100%;overflow:visible"><polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-opacity="${st==='AVAILABLE'?.85:.35}"/>${inn}</svg>`;
+  }
+
+  function renderHUD() {
+    const st = app.state, def = getBoardDef(st), cur = st.currentPlayer, pm = PLAYER_META[cur], human = isHumanTurn();
+    document.body.className = `turn-${pm.cls}`;
+
+    const boardTag = st.boardId === 'STAR' ? `Star ${st.players.length}P` : 'Classic';
+    const dLab = app.aiDiff[0].toUpperCase() + app.aiDiff.slice(1);
+    $('modeBadge').textContent = app.mode === 'ONLINE' ? `${boardTag} · Online` : (app.mode === 'AI' ? `${boardTag} · vs AI (${dLab})` : `${boardTag} · Pass & Play`);
+
+    const is3P = st.players.includes('INDIGO');
+    $('indigoDeckBox').classList.toggle('hidden', !is3P);
+
+    const renderDeckFor = (pl, boxId, labelId, ticksId, slotsId) => {
+      if (!st.players.includes(pl)) return;
+      const meta = PLAYER_META[pl];
+      $(boxId).classList.toggle('eliminated', !st.alive[pl]);
+      let lbl = meta.name;
+      if (!st.alive[pl]) lbl += ' (Out)';
+      else if (app.mode === 'ONLINE') lbl = pl === app.net.myColor ? `${app.net.myName} (You)` : app.net.oppName;
+      else if (app.mode === 'AI') lbl += pl === 'VERMILION' ? ' (You)' : ' (AI)';
+      $(labelId).textContent = lbl;
+
+      const tEl = $(ticksId); tEl.innerHTML = '';
+      for (let i = 0; i < def.maxBasic; i++) {
+        const d = document.createElement('div');
+        d.className = 'tick ' + (i < st.reserves[pl].STRIKER ? meta.tick : '');
+        tEl.appendChild(d);
+      }
+
+      const sEl = $(slotsId); sEl.innerHTML = '';
+      const turn = cur === pl && human && st.phase !== 'PLACE_BASE';
+      const res = st.reserves[pl];
+      for (const t of DECK_ORDER) {
+        const b = document.createElement('button'), adv = PIECE_TYPES[t].advanced;
+        const status = adv ? res.advanced[t] : (res.STRIKER > 0 ? 'AVAILABLE' : 'LOST');
+        const ok = turn && status === 'AVAILABLE' && (st.phase !== 'SETUP' || t === 'STRIKER');
+        b.className = `hex-slot ${turn && app.sel === t ? meta.sel : ''}`; b.disabled = !ok;
+        b.innerHTML = pieceSVG(t, meta.core, status);
+        if (t === 'STRIKER') {
+          const sp = document.createElement('span'); sp.className = 'slot-cnt';
+          sp.style.background = meta.core; sp.style.color = '#fffdf8';
+          sp.textContent = res.STRIKER; b.appendChild(sp);
+        }
+        b.addEventListener('click', () => { if (!ok) return; Sound.select(); app.sel = t; clearStaged(); renderHUD(); });
+        sEl.appendChild(b);
+      }
+    };
+
+    renderDeckFor('MATCHA', 'matchaDeckBox', 'matchaLabel', 'matchaTicks', 'matchaSlots');
+    renderDeckFor('INDIGO', 'indigoDeckBox', 'indigoLabel', 'indigoTicks', 'indigoSlots');
+    renderDeckFor('VERMILION', 'vermilionDeckBox', 'vermilionLabel', 'vermilionTicks', 'vermilionSlots');
+
+    const pill = $('statusPill'), sdot = $('statusDot');
+    if (st.phase === 'GAME_OVER') {
+      pill.className = 'status-pill win'; sdot.className = 'dot dot-matcha';
+      $('statusText').textContent = st.winner === 'DRAW' ? 'Match Drawn' : `${PLAYER_META[st.winner].name} Wins!`;
+    } else {
+      pill.className = `status-pill ${pm.cls}`; sdot.className = `dot ${pm.dot}`;
+      let pn = pm.name;
+      if (app.mode === 'AI') pn += cur === 'VERMILION' ? ' (You)' : ' AI';
+      else if (app.mode === 'ONLINE') pn = cur === app.net.myColor ? `${app.net.myName} (Your Turn)` : `${app.net.oppName}'s Turn`;
+      if (app.aiThink) $('statusText').textContent = `${pn} contemplating...`;
+      else if (st.phase === 'PLACE_BASE') $('statusText').textContent = `${pn} · Choose a Star Point for your Tea Pavilion (Center Off Limits)`;
+      else if (st.phase === 'SETUP') $('statusText').textContent = `${pn} · Place Striker ${st.setupPlaced[cur] + 1}/3 around Pavilion`;
+      else $('statusText').textContent = `${pn} · Turn ${st.turnNumber}`;
+    }
+
+    $('btnUndo').disabled = app.mode === 'ONLINE' || !app.history.length || app.aiThink;
+    const info = st.phase === 'PLACE_BASE' ? PIECE_TYPES.BASE : (PIECE_TYPES[app.sel] || PIECE_TYPES.STRIKER);
+    $('pieceInfoName').textContent = info.name;
+    $('pieceInfoName').className = pm.cls;
+    $('pieceInfoDesc').textContent = st.phase === 'PLACE_BASE' ? 'Tap a highlighted node in your Star Points to place your Pavilion.' : info.desc;
+    updateStageBar();
+  }
+
+  function updateStageBar() {
+    if (!app.staged || !isHumanTurn()) {
+      $('stageBar').classList.add('hidden'); $('pieceInfoBar').classList.remove('hidden'); return;
+    }
+    $('pieceInfoBar').classList.add('hidden'); $('stageBar').classList.remove('hidden');
+    const rot = PIECE_TYPES[app.staged.pieceType].rotatable;
+    $('btnRotCCW').classList.toggle('hidden', !rot); $('btnRotCW').classList.toggle('hidden', !rot);
+    const legal = app.staged.sim && app.staged.sim.legal;
+    $('btnConfirm').disabled = !legal;
+    $('btnConfirm').className = `btn ${PLAYER_META[app.state.currentPlayer].btn}`;
+    $('stageHint').textContent = legal ? (rot ? 'Tap node or Q/E to rotate' : 'Tap again or Place') : ((app.staged.sim && app.staged.sim.reason) || 'Forbidden');
+    $('stageHint').style.color = legal ? 'var(--ink-soft)' : 'var(--vermilion)';
+  }
+  function clearStaged() { app.staged = null; updateStageBar(); }
+  function ensureSel() {
+    if (app.state.phase === 'PLACE_BASE') { app.sel = 'BASE'; return; }
+    if (app.state.phase === 'SETUP') { app.sel = 'STRIKER'; return; }
+    if (!isAvail(app.state, app.state.currentPlayer, app.sel)) {
+      app.sel = DECK_ORDER.find(t => isAvail(app.state, app.state.currentPlayer, t)) || 'STRIKER';
+    }
+  }
+
+  // =========================================================================
+  // 5. COMMIT MOVES & ANIMATIONS
+  // =========================================================================
+  function spawnAnims(ev) {
+    const now = performance.now(), p = app.pos[ev.placed.nodeId], col = PLAYER_META[ev.placed.player].core;
+    if (p) app.anims.pulses.push({ x:p.x, y:p.y, col, start:now, dur:ev.placed.type==='RIPPLE'?560:360, maxR:ev.placed.type==='RIPPLE'?app.r*5.4:app.r*2.1 });
+    if (ev.placed.type === 'RIPPLE') Sound.repulse();
+    else if (['ZENBELL','WHEEL_CCW','WHEEL_CW'].includes(ev.placed.type)) Sound.special();
+    else Sound.place();
+    for (const pu of ev.pushes) { const a=app.pos[pu.fromId], b=app.pos[pu.toId]; if (a&&b) app.anims.slides.push({ fx:a.x, fy:a.y, tx:b.x, ty:b.y, toId:pu.toId, piece:pu.piece, start:now, dur:320 }); }
+    for (const rt of ev.rotations) app.anims.rotations.push({ id:rt.nodeId, fa:DIRS[rt.fromDir].angle, ta:DIRS[rt.toDir].angle, start:now, dur:280 });
+    for (const ak of ev.attacks) { const a=app.pos[ak.fromId], b=app.pos[ak.toId]; if (a&&b) app.anims.beams.push({ x1:a.x, y1:a.y, x2:b.x, y2:b.y, col:PLAYER_META[ak.attacker].core, start:now+(ev.pushes.length?240:40), dur:360, sq:ak.standoff }); }
+    if (ev.destroyed.length) {
+      setTimeout(() => Sound.destroy(), ev.pushes.length ? 240 : 80);
+      for (const d of ev.destroyed) {
+        const dp = app.pos[d.nodeId]; if (!dp) continue;
+        const dc = PLAYER_META[d.piece.owner].bright;
+        for (let k=0;k<(d.cause==='base'?30:12);k++){const a=(Math.PI*2*k)/12+Math.random()*.4, sp=1.4+Math.random()*2.8; app.anims.particles.push({x:dp.x,y:dp.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,col:k%3===0?'#b88b32':dc,life:1,ml:.5+Math.random()*.3,sz:d.cause==='base'?3.5:2.5});}
+      }
+    }
+    for (const el of ev.eliminated) toast(`${PLAYER_META[el.victim].name} eliminated by ${PLAYER_META[el.killer].name}!`);
+    for (const pl of ev.recharged) toast(`${PLAYER_META[pl].name} special pieces refilled!`);
+  }
+
+  function scheduleAIIfNeeded() {
+    if (app.mode !== 'AI' || app.state.phase === 'GAME_OVER') return;
+    if (app.state.currentPlayer === 'VERMILION') return;
+    app.aiThink = true; renderHUD();
+    clearTimeout(app.aiTimer);
+    const delay = app.state.phase === 'PLAY' ? 520 : 380;
+    app.aiTimer = setTimeout(() => {
+      const m = chooseAI(app.state, app.state.currentPlayer, app.aiDiff);
+      app.aiThink = false;
+      if (m) commitMove(m.pieceType, m.nodeId, m.dir, false, false);
+      else renderHUD();
+    }, delay);
+  }
+
+  function commitMove(t, id, dir, rec = true, fromNet = false) {
+    const r = simulateMove(app.state, app.state.currentPlayer, t, id, dir);
+    if (!r.legal) { Sound.error(); toast(r.reason || 'Illegal move'); return false; }
+    if (app.mode === 'ONLINE' && !fromNet && app.net.conn && app.net.conn.open) app.net.conn.send({ kind:'move', pieceType:t, nodeId:id, dir });
+    if (rec && app.mode !== 'ONLINE') { app.history.push(cloneState(app.state)); if (app.history.length > 80) app.history.shift(); }
+    app.state = r.nextState; clearStaged(); spawnAnims(r.events);
+
+    if (app.state.phase === 'PLAY') {
+      // Skip any player with 0 legal moves (or end game if only 1 left)
+      let guard = 0;
+      while (guard < 3 && !getAllLegalMoves(app.state, app.state.currentPlayer).length) {
+        const stuck = app.state.currentPlayer;
+        app.state.alive[stuck] = false;
+        const rem = app.state.players.filter(p => app.state.alive[p]);
+        if (rem.length <= 1) {
+          app.state.phase = 'GAME_OVER'; app.state.winner = rem[0] || 'DRAW'; app.state.winReason = `${PLAYER_META[stuck].name} had no legal moves left!`;
+          break;
+        }
+        app.state.currentPlayer = nextAlivePlayer(app.state, stuck);
+        guard++;
+      }
+    }
+
+    ensureSel(); renderHUD();
+    if (app.tut.active && app.tut.step === 1 && !fromNet && app.state.setupPlaced.VERMILION >= 1) setTutStep(2);
+
+    if (app.state.phase === 'GAME_OVER') {
+      Sound.win();
+      setTimeout(() => {
+        $('winTitle').textContent = app.state.winner === 'DRAW' ? 'DRAW' : `${PLAYER_META[app.state.winner].name.toUpperCase()} WINS`;
+        $('winTitle').style.color = app.state.winner === 'DRAW' ? 'var(--ink)' : PLAYER_META[app.state.winner].core;
+        $('winReason').textContent = app.state.winReason;
+        $('gameOverModal').classList.remove('hidden');
+      }, 520);
+    } else {
+      scheduleAIIfNeeded();
+    }
+    return true;
+  }
+
+  // =========================================================================
+  // 6. KYOTO MATCHA PAPER CANVAS RENDERER (Classic + 6-Pointed Star Zones!)
+  // =========================================================================
+  function resize() {
+    const def = getBoardDef(app.state);
+    const rect = container.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    app.w = Math.max(240, rect.width); app.h = Math.max(220, rect.height);
+    canvas.width = Math.floor(app.w * dpr); canvas.height = Math.floor(app.h * dpr);
+    canvas.style.width = `${app.w}px`; canvas.style.height = `${app.h}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const padX = Math.max(24, app.w * 0.065), padY = Math.max(28, app.h * 0.07);
+    const stepW = (app.w - padX * 2) / (def.spanCols * Math.sqrt(3) / 2);
+    const stepH = (app.h - padY * 2) / def.spanRows;
+    const step = Math.max(22, Math.min(stepW, stepH, 86));
+    const dx = step * Math.sqrt(3) / 2, dy = step / 2, cx = app.w / 2, cy = app.h / 2;
+    app.r = step * 0.34;
+    app.pos = def.nodes.map(n => ({ x: cx + n.col * dx, y: cy + n.y * dy }));
+  }
+
+  function drawPoly(x, y, sides, r, fill, stroke, lw = 2, glow = null, blur = 0) {
+    ctx.save(); if (glow && blur) { ctx.shadowColor = glow; ctx.shadowBlur = blur; }
+    ctx.beginPath();
+    for (let i=0;i<sides;i++){const a=(i*360/sides - 90)*Math.PI/180, px=x+Math.cos(a)*r, py=y+Math.sin(a)*r; if(i===0)ctx.moveTo(px,py); else ctx.lineTo(px,py);}
+    ctx.closePath(); if (fill){ctx.fillStyle=fill;ctx.fill();} if (stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();} ctx.restore();
+  }
+
+  function drawPiece(x, y, p, r, alpha = 1, angOv = null, boost = 0) {
+    const meta = PLAYER_META[p.owner], core = meta.core, paper = '#fbf7ee', gold = '#b88b32';
+    const act = app.state.currentPlayer === p.owner && app.state.phase !== 'GAME_OVER';
+    const bw = 0.5 + 0.5 * Math.sin(app.clock * 2.5 + (p.owner === 'MATCHA' ? 0 : p.owner === 'INDIGO' ? 2 : Math.PI));
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
+    if (p.type === 'BASE') {
+      const rr = r * 1.18 * (1 + Math.sin(app.clock * 2.6) * 0.04);
+      const au = ctx.createRadialGradient(0,0,rr*.3,0,0,rr*2.05);
+      au.addColorStop(0, core + '55'); au.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = au; ctx.beginPath(); ctx.arc(0,0,rr*2.05,0,Math.PI*2); ctx.fill();
+      drawPoly(0,0,8,rr,core,gold,2.4,core+'77',12+bw*10);
+      drawPoly(0,0,8,rr*.66,paper,gold,1.4);
+      ctx.strokeStyle = core; ctx.lineWidth = Math.max(1.8, r*.1); ctx.beginPath();
+      ctx.moveTo(-rr*.32,-rr*.15); ctx.lineTo(rr*.32,-rr*.15);
+      ctx.moveTo(-rr*.18,-rr*.15); ctx.lineTo(-rr*.18,rr*.22);
+      ctx.moveTo(rr*.18,-rr*.15); ctx.lineTo(rr*.18,rr*.22); ctx.stroke();
+      ctx.restore(); return;
+    }
+
+    const adv = PIECE_TYPES[p.type].advanced, hR = r*(adv?1.55:1.25);
+    const g = ctx.createRadialGradient(0,0,r*.2,0,0,hR);
+    g.addColorStop(0, core + (act ? '38' : '1f')); g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,hR,0,Math.PI*2); ctx.fill();
+
+    ctx.shadowColor = core + '60'; ctx.shadowBlur = (act?9:4) + bw*(act?7:3) + boost;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const ang = angOv !== null ? angOv : DIRS[p.dir].angle;
+
+    ctx.beginPath(); ctx.arc(0,0,r*.8,0,Math.PI*2); ctx.fillStyle = paper; ctx.fill();
+    ctx.lineWidth = Math.max(2.3, r*.14); ctx.strokeStyle = core; ctx.stroke();
+    if (adv) { ctx.beginPath(); ctx.arc(0,0,r*.64,0,Math.PI*2); ctx.lineWidth = 1.2; ctx.strokeStyle = gold; ctx.stroke(); }
+
+    if (p.type === 'STRIKER') {
+      ctx.beginPath(); ctx.arc(0,0,r*.28,0,Math.PI*2); ctx.fillStyle = core; ctx.fill();
+      ctx.rotate(ang); ctx.strokeStyle = core; ctx.lineWidth = Math.max(2.4, r*.14);
+      ctx.beginPath(); ctx.moveTo(r*.24,0); ctx.lineTo(r*1.26,0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r*1.0,-r*.22); ctx.lineTo(r*1.3,0); ctx.lineTo(r*1.0,r*.22); ctx.stroke();
+    } else if (p.type === 'TRIFAN') {
+      ctx.beginPath(); ctx.arc(0,0,r*.3,0,Math.PI*2); ctx.fillStyle = core; ctx.fill();
+      for (const off of [-Math.PI/3,0,Math.PI/3]){
+        ctx.save(); ctx.rotate(ang+off); ctx.strokeStyle = core; ctx.lineWidth = Math.max(2.3, r*.13);
+        ctx.beginPath(); ctx.moveTo(r*.28,0); ctx.lineTo(r*1.26,0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(r*1.03,-r*.18); ctx.lineTo(r*1.28,0); ctx.lineTo(r*1.03,r*.18); ctx.stroke();
+        ctx.restore();
+      }
+    } else if (p.type === 'RIPPLE') {
+      ctx.beginPath(); ctx.arc(0,0,r*.26,0,Math.PI*2); ctx.fillStyle = core; ctx.fill();
+      for (let d=0;d<6;d++){ctx.save();ctx.rotate(DIRS[d].angle);ctx.fillStyle=core;ctx.beginPath();ctx.moveTo(r*1.18,0);ctx.lineTo(r*.84,-r*.2);ctx.lineTo(r*.84,r*.2);ctx.closePath();ctx.fill();ctx.restore();}
+    } else if (p.type === 'ZENBELL') {
+      ctx.strokeStyle = core; ctx.lineWidth = Math.max(2, r*.12);
+      ctx.beginPath(); ctx.moveTo(-r*.38,r*.25); ctx.quadraticCurveTo(0,-r*.55,r*.38,r*.25); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0,r*.36,r*.12,0,Math.PI*2); ctx.fillStyle = gold; ctx.fill();
+    } else {
+      const cw = p.type === 'WHEEL_CW';
+      ctx.beginPath(); ctx.arc(0,0,r*.24,0,Math.PI*2); ctx.fillStyle = core; ctx.fill();
+      ctx.strokeStyle = core; ctx.lineWidth = Math.max(2.2, r*.13);
+      ctx.beginPath(); if (cw) ctx.arc(0,0,r*.52,-Math.PI*.35,Math.PI*1.25,false); else ctx.arc(0,0,r*.52,-Math.PI*.65,Math.PI*.75,true); ctx.stroke();
+      const tp = cw ? -Math.PI*.35 : -Math.PI*.65; ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(Math.cos(tp)*r*.52,Math.sin(tp)*r*.52,r*.14,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function renderFrame(ts) {
+    app.clock = ts * 0.001; ctx.clearRect(0, 0, app.w, app.h);
+    const st = app.state, def = getBoardDef(st), b = st.board, r = app.r, human = isHumanTurn();
+
+    // Star Mode: Softly highlight the 19-node Central Battleground hexagon + subtle owner tint on the 6 Star Points!
+    if (st.boardId === 'STAR' && app.pos.length === def.nodes.length) {
+      const centerPos = app.pos[def.coordMap.get('0,0')];
+      if (centerPos) {
+        const coreR = r * 6.5;
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * 60) * Math.PI / 180;
+          const px = centerPos.x + Math.cos(a) * coreR, py = centerPos.y + Math.sin(a) * coreR;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = st.phase === 'PLACE_BASE' ? 'rgba(35,32,27,.075)' : 'rgba(184,139,50,.045)';
+        ctx.fill();
+        ctx.strokeStyle = st.phase === 'PLACE_BASE' ? 'rgba(185,65,40,.35)' : 'rgba(184,139,50,.22)';
+        ctx.lineWidth = st.phase === 'PLACE_BASE' ? 2 : 1.2;
+        ctx.setLineDash([6, 5]);
+        ctx.stroke();
+        ctx.restore();
+
+        if (st.phase === 'PLACE_BASE') {
+          ctx.save();
+          ctx.font = '700 11px system-ui,sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(140,50,35,.65)';
+          ctx.fillText('CENTRAL BATTLEGROUND', centerPos.x, centerPos.y - 4);
+          ctx.font = '600 10px system-ui,sans-serif';
+          ctx.fillText('(OFF LIMITS FOR PAVILIONS)', centerPos.x, centerPos.y + 11);
+          ctx.restore();
+        }
+      }
+    }
+
+    // Sumi-ink lattice edges
+    ctx.save(); ctx.strokeStyle = 'rgba(35,32,27,.14)'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < def.nodes.length; i++) {
+      const a = app.pos[i]; if (!a) continue;
+      for (let d = 0; d < 3; d++) {
+        const n = def.nodes[i].neighbors[d];
+        if (n !== -1) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(app.pos[n].x, app.pos[n].y); ctx.stroke(); }
+      }
+    }
+    ctx.restore();
+
+    // Breathing Conduits + Gold Sparks
+    for (let i = 0; i < def.nodes.length; i++) {
+      const p = b[i]; if (!p) continue;
+      const a = app.pos[i], meta = PLAYER_META[p.owner], act = st.currentPlayer === p.owner && st.phase !== 'GAME_OVER';
+      const bw = 0.5 + 0.5 * Math.sin(app.clock * 2.5 + i * .25);
+      for (let d = 0; d < 3; d++) {
+        const n = def.nodes[i].neighbors[d];
+        if (n !== -1 && b[n] && b[n].owner === p.owner) {
+          const nb = app.pos[n]; ctx.save();
+          ctx.shadowColor = meta.core + '55'; ctx.shadowBlur = (act ? 10 : 5) + bw * 6;
+          ctx.strokeStyle = meta.core; ctx.globalAlpha = 0.48 + bw * (act ? 0.35 : 0.15);
+          ctx.lineWidth = Math.max(4, r * (.24 + bw * .05)); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(nb.x, nb.y); ctx.stroke();
+          ctx.shadowBlur = 0; ctx.globalAlpha = 0.65; ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = Math.max(1.2, r * .07); ctx.stroke();
+          if (act) {
+            ctx.globalAlpha = 1; const fl = (app.clock * .7 + i * .19 + d * .33) % 1;
+            ctx.fillStyle = '#b88b32'; ctx.beginPath(); ctx.arc(a.x + (nb.x - a.x) * fl, a.y + (nb.y - a.y) * fl, Math.max(2, r * .09), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    // Node dots & legal highlights
+    const lm = human ? getLegalNodes(st, st.currentPlayer, app.sel) : new Map();
+    const curCol = PLAYER_META[st.currentPlayer].core;
+    for (let i = 0; i < def.nodes.length; i++) {
+      const pos = app.pos[i]; if (!pos) continue;
+      const isL = lm.has(i), isH = app.hover === i, isS = app.staged && app.staged.nodeId === i;
+      if (!b[i]) {
+        ctx.save();
+        ctx.fillStyle = isL ? curCol : 'rgba(35,32,27,.22)';
+        ctx.globalAlpha = isL ? 0.78 : 1;
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, isL ? 4.4 : 2.7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      if (isL && !isS) {
+        const pu = .65 + Math.sin(app.clock * 3.6 + i * .5) * .32;
+        ctx.save(); ctx.strokeStyle = curCol; ctx.globalAlpha = isH ? .95 : .55 * pu;
+        ctx.lineWidth = isH ? 2.6 : 1.7; ctx.setLineDash(b[i] ? [4, 3] : []);
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, r * (b[i] ? 1.1 : .76), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+    }
+
+    const now = performance.now(), slSet = new Set(), rotMap = new Map();
+    app.anims.slides = app.anims.slides.filter(s => now - s.start < s.dur);
+    for (const s of app.anims.slides) slSet.add(s.toId);
+    app.anims.rotations = app.anims.rotations.filter(rt => now - rt.start < rt.dur);
+    for (const rt of app.anims.rotations) {
+      const t = Math.min(1, (now - rt.start) / rt.dur), e = 1 - Math.pow(1 - t, 3);
+      let d = rt.ta - rt.fa; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+      rotMap.set(rt.id, rt.fa + d * e);
+    }
+
+    const pPush = new Set(), pRot = new Map();
+    if (app.staged && human && app.staged.sim && app.staged.sim.legal) {
+      for (const pu of app.staged.sim.events.pushes) pPush.add(pu.fromId);
+      for (const rt of app.staged.sim.events.rotations) pRot.set(rt.nodeId, rt);
+    }
+    const pCyc = app.staged ? (((now - (app.staged.at || 0)) / 1000) % 1.45) : 0;
+    const rawT = Math.min(1, pCyc / 0.85), pEase = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+
+    for (let i = 0; i < def.nodes.length; i++) {
+      const p = b[i]; if (!p || slSet.has(i)) continue;
+      const isEx = app.staged && app.staged.nodeId === i;
+      drawPiece(app.pos[i].x, app.pos[i].y, p, r, isEx ? .2 : (pPush.has(i) || pRot.has(i) ? .28 : 1), rotMap.has(i) ? rotMap.get(i) : null);
+    }
+    for (const s of app.anims.slides) { const t = Math.min(1, (now - s.start) / s.dur), e = 1 - Math.pow(1 - t, 3); drawPiece(s.fx + (s.tx - s.fx) * e, s.fy + (s.ty - s.fy) * e, s.piece, r, 1, null, 8); }
+
+    if (app.staged && human) {
+      const stg = app.staged, pos = app.pos[stg.nodeId], ok = stg.sim && stg.sim.legal;
+      if (ok && stg.sim.events) {
+        const ev = stg.sim.events;
+        if (ev.pushes.length) {
+          ctx.save(); ctx.strokeStyle = `rgba(184,139,50,${(1 - pEase) * .65})`; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(pos.x, pos.y, r * (.8 + pEase * 3.8), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          for (const pu of ev.pushes) {
+            const a = app.pos[pu.fromId], bb = app.pos[pu.toId];
+            ctx.save(); ctx.strokeStyle = 'rgba(184,139,50,.85)'; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(bb.x, bb.y); ctx.stroke(); ctx.restore();
+            drawPiece(a.x + (bb.x - a.x) * pEase, a.y + (bb.y - a.y) * pEase, pu.piece, r, .9, null, 8);
+          }
+        }
+        for (const rt of ev.rotations) {
+          const rp = app.pos[rt.nodeId], op = b[rt.nodeId]; if (!rp || !op) continue;
+          const fa = DIRS[rt.fromDir].angle; let df = DIRS[rt.toDir].angle - fa;
+          if (stg.pieceType === 'WHEEL_CW') df = Math.PI / 3; else if (stg.pieceType === 'WHEEL_CCW') df = -Math.PI / 3;
+          else { while (df > Math.PI) df -= Math.PI * 2; while (df < -Math.PI) df += Math.PI * 2; }
+          const ca = fa + df * pEase;
+          ctx.save(); ctx.strokeStyle = 'rgba(184,139,50,.92)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(rp.x, rp.y, r * 1.16, fa, ca, df < 0); ctx.stroke(); ctx.restore();
+          drawPiece(rp.x, rp.y, op, r, .92, ca, 8);
+        }
+        for (const d of ev.destroyed) {
+          const dp = app.pos[d.nodeId]; if (!dp) continue;
+          ctx.save(); ctx.strokeStyle = d.piece.owner !== st.currentPlayer ? '#b94128' : '#b88b32'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(dp.x, dp.y, r * (1.08 + Math.sin(app.clock * 6) * .08), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+      }
+      ctx.save(); ctx.strokeStyle = ok ? '#2e5a36' : '#b94128'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(pos.x, pos.y, r * 1.16, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      drawPiece(pos.x, pos.y, { owner: st.currentPlayer, type: stg.pieceType, dir: stg.dir }, r, ok ? .9 : .45, null, 8);
+    }
+
+    app.anims.pulses = app.anims.pulses.filter(p => now - p.start < p.dur);
+    for (const p of app.anims.pulses) { const t = (now - p.start) / p.dur; ctx.save(); ctx.strokeStyle = p.col; ctx.globalAlpha = (1 - t) * .75; ctx.lineWidth = 3 * (1 - t) + 1; ctx.beginPath(); ctx.arc(p.x, p.y, r * .5 + (p.maxR - r * .5) * (1 - Math.pow(1 - t, 2)), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    app.anims.beams = app.anims.beams.filter(bm => now - bm.start < bm.dur);
+    for (const bm of app.anims.beams) { if (now < bm.start) continue; const t = (now - bm.start) / bm.dur; ctx.save(); ctx.globalAlpha = Math.sin(t * Math.PI); ctx.strokeStyle = bm.sq ? '#b88b32' : bm.col; ctx.lineWidth = bm.sq ? 3 : 4; ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke(); ctx.restore(); }
+    for (let i = app.anims.particles.length - 1; i >= 0; i--) { const pt = app.anims.particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.vx *= .94; pt.vy *= .94; pt.life -= .025 / pt.ml; if (pt.life <= 0) { app.anims.particles.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.col; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.sz * pt.life, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+
+    if (app.tut.active && app.tut.highlightNode >= 0 && app.pos[app.tut.highlightNode]) {
+      const hp = app.pos[app.tut.highlightNode], hpu = 1.25 + Math.sin(app.clock * 5) * .14;
+      ctx.save(); ctx.strokeStyle = '#b88b32'; ctx.lineWidth = 3.2; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.arc(hp.x, hp.y, r * hpu, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+    requestAnimationFrame(renderFrame);
+  }
+
+  // =========================================================================
+  // 7. INPUT, MENU & TUTORIAL
+  // =========================================================================
+  function getNodeAt(cx, cy) {
+    const rect = canvas.getBoundingClientRect(), x = cx - rect.left, y = cy - rect.top;
+    let best = -1, bd = Math.pow(Math.max(20, app.r * 1.48), 2);
+    for (let i = 0; i < app.pos.length; i++) { const d2 = Math.pow(x - app.pos[i].x, 2) + Math.pow(y - app.pos[i].y, 2); if (d2 < bd) { bd = d2; best = i; } }
+    return best;
+  }
+  function pickDir(nid, t) {
+    if (!PIECE_TYPES[t].rotatable) return 0;
+    const def = getBoardDef(app.state), cur = app.state.currentPlayer;
+    const oppBases = app.state.players.filter(p => p !== cur && app.state.alive[p]).map(p => findBase(app.state.board, p)).filter(id => id !== -1);
+    let bd = cur === 'VERMILION' ? 0 : 3, bs = -Infinity;
+    for (let d = 0; d < 6; d++) {
+      const sim = simulateMove(app.state, cur, t, nid, d); if (!sim.legal) continue;
+      let sc = (sim.nextState.winner === cur ? 1000 : 0) + sim.events.destroyed.filter(x => x.piece.owner !== cur).length * 50;
+      const nb = def.nodes[nid].neighbors[d];
+      if (nb !== -1 && oppBases.length) sc += (10 - Math.min(...oppBases.map(ob => hexDist(def, nb, ob)))) * 5;
+      if (sc > bs) { bs = sc; bd = d; }
+    }
+    return bd;
+  }
+  function stageNode(nid) {
+    const eff = app.state.phase === 'PLACE_BASE' ? 'BASE' : app.sel;
+    if (!getLegalNodes(app.state, app.state.currentPlayer, eff).has(nid)) {
+      const def = getBoardDef(app.state);
+      Sound.error();
+      if (app.state.phase === 'PLACE_BASE' && def.nodes[nid].isCore) toast('Central battleground is off limits for Pavilions!');
+      else if (app.state.phase === 'PLACE_BASE') toast('Choose a node inside your own Star Points!');
+      else toast('Invalid node for this piece.');
+      return;
+    }
+    // In PLACE_BASE, single click stages (or places cleanly via Confirm / 2nd tap)
+    const d = pickDir(nid, eff);
+    app.staged = { nodeId:nid, dir:d, pieceType:eff, sim:simulateMove(app.state, app.state.currentPlayer, eff, nid, d), at:performance.now() };
+    Sound.select(); updateStageBar();
+  }
+  function rotStaged(delta) {
+    if (!app.staged || !PIECE_TYPES[app.staged.pieceType].rotatable) return;
+    app.staged.dir = (app.staged.dir + delta + 6) % 6;
+    app.staged.sim = simulateMove(app.state, app.state.currentPlayer, app.staged.pieceType, app.staged.nodeId, app.staged.dir);
+    app.staged.at = performance.now(); Sound.rotate(); updateStageBar();
+  }
+
+  canvas.addEventListener('pointermove', (e) => { app.hover = isHumanTurn() ? getNodeAt(e.clientX, e.clientY) : -1; });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 2 || !isHumanTurn()) return;
+    const nid = getNodeAt(e.clientX, e.clientY); if (nid === -1) { clearStaged(); return; }
+    if (app.staged && app.staged.nodeId === nid) {
+      if (PIECE_TYPES[app.staged.pieceType].rotatable) rotStaged(1);
+      else commitMove(app.staged.pieceType, app.staged.nodeId, app.staged.dir, true, false);
+      return;
+    }
+    stageNode(nid);
+  });
+  canvas.addEventListener('dblclick', (e) => { if (isHumanTurn() && app.staged && getNodeAt(e.clientX, e.clientY) === app.staged.nodeId && app.staged.sim && app.staged.sim.legal) commitMove(app.staged.pieceType, app.staged.nodeId, app.staged.dir, true, false); });
+  canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); if (isHumanTurn() && app.staged) rotStaged(1); });
+  canvas.addEventListener('wheel', (e) => { if (isHumanTurn() && app.staged && PIECE_TYPES[app.staged.pieceType].rotatable) { e.preventDefault(); rotStaged(e.deltaY > 0 ? 1 : -1); } }, { passive:false });
+  window.addEventListener('keydown', (e) => {
+    if (!isHumanTurn() || !app.staged) return;
+    if (e.key==='q'||e.key==='Q'||e.key==='ArrowLeft') rotStaged(-1);
+    else if (e.key==='e'||e.key==='E'||e.key==='r'||e.key==='R'||e.key==='ArrowRight') rotStaged(1);
+    else if ((e.key==='Enter'||e.key===' ') && app.staged.sim && app.staged.sim.legal) commitMove(app.staged.pieceType, app.staged.nodeId, app.staged.dir, true, false);
+    else if (e.key==='Escape') clearStaged();
+  });
+
+  $('btnRotCCW').addEventListener('click', () => rotStaged(-1));
+  $('btnRotCW').addEventListener('click', () => rotStaged(1));
+  $('btnCancelStage').addEventListener('click', clearStaged);
+  $('btnConfirm').addEventListener('click', () => { if (app.staged && app.staged.sim && app.staged.sim.legal) commitMove(app.staged.pieceType, app.staged.nodeId, app.staged.dir, true, false); });
+  $('btnUndo').addEventListener('click', () => { if (app.mode==='ONLINE'||!app.history.length||app.aiThink) return; app.state=app.history.pop(); clearStaged(); $('gameOverModal').classList.add('hidden'); resize(); ensureSel(); renderHUD(); });
+  $('btnSound').addEventListener('click', () => { $('btnSound').textContent = Sound.toggle() ? '🔇' : '🔊'; });
+
+  $('btnOnline').addEventListener('click', () => $('onlineModal').classList.remove('hidden'));
+  $('btnCloseOnline').addEventListener('click', () => $('onlineModal').classList.add('hidden'));
+  $('onlineModal').addEventListener('click', (e) => { if (e.target === $('onlineModal')) $('onlineModal').classList.add('hidden'); });
+  $('btnQuickMatch').addEventListener('click', quickMatch);
+  $('btnCreateRoom').addEventListener('click', createRoom);
+  $('btnJoinRoom').addEventListener('click', () => joinRoom($('joinCodeInput').value));
+  $('btnLeaveOnline').addEventListener('click', () => cleanupNet(false));
+  $('btnCopyCode').addEventListener('click', () => {
+    const c = app.net.code; if (!c) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(() => toast(`Copied ${c}!`)).catch(() => {});
+    else { const ta=document.createElement('textarea'); ta.value=c; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');toast(`Copied ${c}!`);}catch(_){} document.body.removeChild(ta); }
+  });
+
+  $('btnChat').addEventListener('click', () => { const h = $('chatDrawer').classList.toggle('hidden'); if (!h) { app.net.unread = 0; $('chatUnread').classList.add('hidden'); } });
+  $('btnCloseChat').addEventListener('click', () => $('chatDrawer').classList.add('hidden'));
+  $('chatForm').addEventListener('submit', (e) => { e.preventDefault(); sendChat($('chatInput').value); $('chatInput').value = ''; });
+  document.querySelectorAll('.qbtn').forEach(b => b.addEventListener('click', () => sendChat(b.dataset.msg)));
+
+  $('btnRules').addEventListener('click', () => $('rulesModal').classList.remove('hidden'));
+  $('btnCloseRules').addEventListener('click', () => $('rulesModal').classList.add('hidden'));
+  $('rulesModal').addEventListener('click', (e) => { if (e.target === $('rulesModal')) $('rulesModal').classList.add('hidden'); });
+  $('tabRules').addEventListener('click', () => { $('rulesBody').classList.remove('hidden'); $('creditsBody').classList.add('hidden'); $('tabRules').className='tab active'; $('tabCredits').className='tab'; });
+  $('tabCredits').addEventListener('click', () => { $('rulesBody').classList.add('hidden'); $('creditsBody').classList.remove('hidden'); $('tabCredits').className='tab active-v'; $('tabRules').className='tab'; });
+
+  $('btnMenu').addEventListener('click', () => $('menuModal').classList.remove('hidden'));
+  $('btnCloseMenu').addEventListener('click', () => $('menuModal').classList.add('hidden'));
+  $('menuModal').addEventListener('click', (e) => { if (e.target === $('menuModal')) $('menuModal').classList.add('hidden'); });
+  $('btnOpenOnlineFromMenu').addEventListener('click', () => { $('menuModal').classList.add('hidden'); $('onlineModal').classList.remove('hidden'); });
+
+  let localMode = 'AI';
+  function syncMenu() {
+    $('optBoardClassic').className = `opt ${app.boardPref === 'CLASSIC' ? 'act-m' : ''}`;
+    $('optBoardStar').className = `opt ${app.boardPref === 'STAR' ? 'act-m' : ''}`;
+    $('playerCountSection').classList.toggle('hidden', app.boardPref !== 'STAR');
+    $('optCount2P').className = `opt ${app.playerCountPref === 2 ? 'act-v' : ''}`;
+    $('optCount3P').className = `opt ${app.playerCountPref === 3 ? 'act-i' : ''}`;
+    $('optModeAI').className = `opt ${localMode === 'AI' ? 'act-m' : ''}`;
+    $('optModePVP').className = `opt ${localMode === 'PVP' ? 'act-m' : ''}`;
+    $('aiDiffSection').style.opacity = localMode === 'AI' ? '1' : '.4';
+    document.querySelectorAll('.diff-opt').forEach(b => b.className = `opt diff-opt ${b.dataset.diff === app.aiDiff ? 'act-v' : ''}`);
+  }
+  $('optBoardClassic').addEventListener('click', () => { app.boardPref = 'CLASSIC'; app.playerCountPref = 2; syncMenu(); });
+  $('optBoardStar').addEventListener('click', () => { app.boardPref = 'STAR'; syncMenu(); });
+  $('optCount2P').addEventListener('click', () => { app.playerCountPref = 2; syncMenu(); });
+  $('optCount3P').addEventListener('click', () => { app.playerCountPref = 3; syncMenu(); });
+  $('optModeAI').addEventListener('click', () => { localMode = 'AI'; syncMenu(); });
+  $('optModePVP').addEventListener('click', () => { localMode = 'PVP'; syncMenu(); });
+  document.querySelectorAll('.diff-opt').forEach(b => b.addEventListener('click', () => { app.aiDiff = b.dataset.diff; syncMenu(); }));
+
+  function startLocal(forceClassic = false) {
+    cleanupNet(true); app.mode = localMode;
+    const bId = forceClassic ? 'CLASSIC' : app.boardPref;
+    const pCnt = (bId === 'STAR' && !forceClassic) ? app.playerCountPref : 2;
+    app.state = createInitialState(bId, pCnt, 'VERMILION');
+    app.history = []; ensureSel(); clearStaged(); resize();
+    $('menuModal').classList.add('hidden'); $('gameOverModal').classList.add('hidden');
+    renderHUD(); scheduleAIIfNeeded();
+  }
+  $('btnStartNew').addEventListener('click', () => startLocal(false));
+  $('btnReviewBoard').addEventListener('click', () => $('gameOverModal').classList.add('hidden'));
+  $('btnPlayAgain').addEventListener('click', () => {
+    if (app.mode === 'ONLINE' && app.net.conn && app.net.conn.open) {
+      app.net.conn.send({ kind:'rematch' }); app.state = createInitialState(app.state.boardId, 2, 'VERMILION'); app.history = []; ensureSel(); clearStaged(); $('gameOverModal').classList.add('hidden'); renderHUD();
+    } else startLocal(false);
+  });
+
+  // Guided Tutorial
+  const TUT_STEPS = [
+    { title:'1. Claim the Opposing Tea Pavilion', body:'Point a surviving Bamboo Striker or Three-Fold Fan at an opposing Tea Pavilion while keeping your pieces linked to your own Pavilion.', node: () => BOARDS.CLASSIC.defaultBases.MATCHA },
+    { title:'2. Place Your First Bamboo Striker', body:'Tap a highlighted node around your Vermilion Pavilion, rotate with ↺ / ↻ (or Q/E), then press Place!', node: () => BOARDS.CLASSIC.coordMap.get('0,2') },
+    { title:'3. Standoffs, Guarded Nodes & Chain Cuts', body:'Mutual pointing creates a Standoff. You cannot drop an attacker where it would be immediately captured—even next to an enemy Pavilion! Cutting a chain removes isolated pieces first.', node: () => -1 },
+    { title:'4. Specials & Animated Previews', body:'Unlock 5 Specials after setup: Three-Fold Fan, Wind Ripple (6-axis push), Zen Bell (turn away), and Waterwheels (60° twist). Staging them previews the push or twist animation!', node: () => -1 },
+    { title:'5. Exchange Return & 5-Special Refill', body:'Replacing a Special back with a Striker returns that Special to your tray. Once all 5 Specials are consumed from your tray, any lost Specials automatically refill!', node: () => -1 },
+    { title:'6. Classic & Advanced 6-Pointed Star Mode', body:'Open Menu anytime to try Advanced Star (37-Node) for 2 or 3 players—where you pick your Pavilion\'s star point while the central battleground starts off limits!', node: () => -1 }
+  ];
+  function markTutSeen() { try { localStorage.setItem('matsukaze_tut_seen', '1'); } catch(_) {} }
+  function setTutStep(idx) {
+    if (idx < 0) idx = 0; if (idx >= TUT_STEPS.length) { endTutorial(); return; }
+    app.tut.active = true; app.tut.step = idx;
+    const st = TUT_STEPS[idx]; app.tut.highlightNode = st.node();
+    $('tutStepBadge').textContent = `Tutorial · Step ${idx + 1} / ${TUT_STEPS.length}`;
+    $('tutTitle').textContent = st.title; $('tutBody').textContent = st.body;
+    $('btnTutPrev').disabled = idx === 0;
+    $('btnTutNext').textContent = idx === TUT_STEPS.length - 1 ? 'Start Playing ✓' : 'Next →';
+    $('tutBanner').classList.remove('hidden');
+  }
+  function startTutorial() { $('welcomeModal').classList.add('hidden'); $('menuModal').classList.add('hidden'); startLocal(true); setTutStep(0); }
+  function endTutorial() { app.tut.active = false; app.tut.highlightNode = -1; $('tutBanner').classList.add('hidden'); $('welcomeModal').classList.add('hidden'); markTutSeen(); }
+  $('btnStartTutorial').addEventListener('click', startTutorial);
+  $('btnSkipWelcome').addEventListener('click', () => { Sound.select(); endTutorial(); });
+  $('btnTutSkipTop').addEventListener('click', () => { Sound.select(); endTutorial(); });
+  $('btnTutPrev').addEventListener('click', () => { Sound.select(); setTutStep(app.tut.step - 1); });
+  $('btnTutNext').addEventListener('click', () => { Sound.select(); setTutStep(app.tut.step + 1); });
+  $('btnReplayTutorial').addEventListener('click', startTutorial);
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('load', () => {
+    resize(); syncMenu(); renderHUD();
+    addChat('', 'Welcome to Matsukaze! Try Classic or Advanced 6-Pointed Star (2P/3P) from Menu.', 'system');
+    let seen = false; try { seen = localStorage.getItem('matsukaze_tut_seen') === '1'; } catch(_) {}
+    if (!seen) $('welcomeModal').classList.remove('hidden');
+    requestAnimationFrame(renderFrame);
+  });
+})();
+</script>
+</body>
 </html>
