@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "goal": "Add PieceAnimator class to three-d-view.js with animatePlace, animatePush, animateTwist, animateCapture methods returning Promises, hooked to window.MatsukazeEvents for automatic AI/human move triggers, all animations <600ms using THREE.Tween",
+  "verify_cmd": "node --check three-d-view.js",
+  "files": [
+    {
+      "path": "three-d-view.js",
+      "action": "modify",
+      "exports": [
+        "PieceAnimator"
+      ],
+      "depends_on": [],
+      "summary": "Add PieceAnimator class with four Promise-returning animation methods (animatePlace, animatePush, animateTwist, animateCapture) using THREE.Tween, each completing within 600ms. Sub"
+    }
+  ]
+}
