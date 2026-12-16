@@ -1,0 +1,7 @@
+root:
+  accessibility:
+    description: "Accessibility Standards"
+  components:
+    description: "React Component Standards"
+  typescript:
+    description: "TypeScript Strict Standards"
