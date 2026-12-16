@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "goal": "Audit and refine mobile layout spacing, typography contrast, and interactive states in matsukazegame without altering desktop structure.",
+  "verify_cmd": "",
+  "files": []
+}
