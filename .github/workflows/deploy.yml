@@ -43,3 +43,9 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+        on:
+  push:
+    branches: ["main"]
+    paths-ignore:
+      - "**/*.md"
+      - "CHANGELOG*"
