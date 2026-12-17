@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "goal": "Update CHANGELOG.md with a new release entry and push to GitHub to trigger GitHub Pages redeployment via existing workflow.",
+  "verify_cmd": "git log -1 --oneline && grep -q '## \\[1.1.0\\]' CHANGELOG.md && echo 'CHANGELOG updated and committed'",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "action": "modify",
+      "exports": [],
+      "depends_on": [],
+      "summary": "Prepend a new release entry under ## [Unreleased] or new version header with today's date and summary of visual fidelity upgrades (washi textures, dynamic lighting, particle effect"
+    }
+  ]
+}

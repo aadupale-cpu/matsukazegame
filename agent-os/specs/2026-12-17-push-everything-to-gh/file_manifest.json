@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "goal": "Push all local commits and tags to the GitHub remote so GitHub Pages deploy and APK release workflows trigger.",
+  "verify_cmd": "git ls-remote --heads origin main | grep -q 'main$' && echo 'Remote main up to date'",
+  "files": []
+}

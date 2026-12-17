@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "goal": "Update GitHub Actions workflow to ignore markdown-only changes, preventing unnecessary builds/deployments when only .md files are modified",
+  "verify_cmd": "cat .github/workflows/deploy.yml | grep -A 10 'on:'",
+  "files": [
+    {
+      "path": ".github/workflows/deploy.yml",
+      "action": "modify",
+      "exports": [],
+      "depends_on": [],
+      "summary": "Add paths-ignore for *.md and **/*.md to on.push and on.pull_request triggers to skip workflow on markdown-only changes"
+    }
+  ]
+}

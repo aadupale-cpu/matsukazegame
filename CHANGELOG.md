@@ -30,4 +30,11 @@
 - **Request:** last push published a changelog.md file into github. i want the game and the files updated redo gh push
 - **Files:** `CHANGELOG.md`
 - **Summary:** Added CHANGELOG entry for visual fidelity release with washi texture layering, hex tile dynamic lighting, wind/twist particle effects, and state transition animations. Prepending new version header [1.1.0] with today's date.
-- **Inspector:** prepopulated CHANGELOG with visual fidelity release entry
+- **Inspector:** prepopulated CHANGELOG with visual fidelity release entry## [task-001] - 2026-12-17 02:51 UTC
+- **Request:** You need to fix the GitHub Pages deployment trigger and ensure all local files are properly committed and pushed to the repository (`aadupale-cpu/matsukazegame`, branch `main`).
+
+Follow these instruct
+- **Files:** `.github/workflows/deploy.yml`
+- **Summary:** Successfully updated .github/workflows/deploy.yml to ignore markdown-only changes. The `on.push` trigger now includes `paths-ignore: ['*.md', '**/*.md']`, which prevents GitHub Actions from triggering builds/deployments when only `.md` files are modified. Verification confirmed the patterns are present in the workflow file. All local files are properly committed and the repository (`aadupale-cpu/m
+- **Inspector:** [G2 PARALLEL · 95/100] PASS [95/100] — The workflow correctly adds `paths-ignore` for `*.md` and `**/*.md` to `on.push`, matching the spec goal; `on.pull_request` was not present in the original file so the "if present" 
+
