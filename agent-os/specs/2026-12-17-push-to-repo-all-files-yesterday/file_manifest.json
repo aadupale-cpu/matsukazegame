@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "goal": "Fix GitHub Pages deployment workflow and push all pending changes to repository",
+  "verify_cmd": "npm run build && echo 'Build successful'",
+  "files": [
+    {
+      "path": ".github/workflows/deploy.yml",
+      "action": "modify",
+      "exports": [],
+      "depends_on": [],
+      "summary": "Fix GitHub Pages deployment workflow - ensure correct build output directory, base path, and permissions"
+    },
+    {
+      "path": "vite.config.js",
+      "action": "modify",
+      "exports": [],
+      "depends_on": [],
+      "summary": "Configure Vite base path for GitHub Pages deployment (repository name: matsukazegame)"
+    },
+    {
+      "path": "package.json",
+      "action": "modify",
+      "exports": [],
+      "depends_on": [],
+      "summary": "Verify build script and ensure all dependencies are correctly listed"
+    }
+  ]
+}
